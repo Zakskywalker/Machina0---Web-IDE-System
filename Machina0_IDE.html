@@ -1297,8 +1297,10 @@
     flex-direction: column;
     gap: 9px;
     max-height: 564px;
-    overflow: auto;
+    overflow-y: auto;
+    overflow-x: hidden;
   }
+  .cb-inspector > * { flex-shrink: 0; }
   .cb-insp-head {
     display: flex;
     align-items: center;
@@ -1328,10 +1330,12 @@
     display: flex;
     flex-direction: column;
     gap: 4px;
-    max-height: 195px;
-    overflow: auto;
+    max-height: 148px;
+    overflow-y: auto;
+    flex-shrink: 0;
   }
   .cb-fn-row {
+    flex-shrink: 0;
     width: 100%;
     text-align: left;
     display: flex;
@@ -1362,9 +1366,11 @@
     display: flex;
     flex-direction: column;
     gap: 3px;
-    max-height: 110px;
-    overflow: auto;
+    max-height: 124px;
+    overflow-y: auto;
+    flex-shrink: 0;
   }
+  .cb-conn-btn, .cb-flow-chip { flex-shrink: 0; }
   .cb-conn-btn {
     width: 100%;
     text-align: left;
@@ -1381,6 +1387,146 @@
     text-overflow: ellipsis;
   }
   .cb-conn-btn:hover { border-color: #48DA9B; color: #ffffff; background: rgba(72, 218, 155, 0.12); }
+
+  /* Locked-file banner, off-screen endpoint beacons, & right-click context menu */
+  .cb-lock-banner {
+    position: absolute;
+    top: 64px;
+    left: 10px;
+    z-index: 6;
+    display: none;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(72, 218, 155, 0.72);
+    background: rgba(8, 26, 22, 0.94);
+    color: #d6ffec;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5), 0 0 14px rgba(72, 218, 155, 0.25);
+  }
+  .cb-lock-banner.is-on { display: inline-flex; flex-wrap: wrap; }
+  .cb-beacons-host {
+    position: absolute;
+    top: 66px;
+    right: 10px;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    max-width: 240px;
+    pointer-events: none;
+  }
+  .cb-beacon-btn {
+    pointer-events: auto;
+    padding: 3px 8px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 184, 108, 0.65);
+    background: rgba(10, 16, 28, 0.92);
+    color: #eef6ff;
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    max-width: 235px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+  }
+  .cb-beacon-btn:hover { background: rgba(255, 255, 255, 0.14); }
+  .cb-ctx-menu {
+    position: fixed;
+    z-index: 120;
+    min-width: 235px;
+    padding: 5px;
+    border-radius: 10px;
+    border: 1px solid rgba(108, 196, 255, 0.55);
+    background: rgba(9, 15, 26, 0.98);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 16px 42px rgba(0, 0, 0, 0.72), 0 0 22px rgba(108, 196, 255, 0.18);
+    display: none;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .cb-ctx-menu.is-open { display: flex; }
+  .cb-ctx-head {
+    padding: 4px 9px 6px;
+    font-family: var(--mono);
+    font-size: 10px;
+    color: #7ea0c4;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    margin-bottom: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .cb-ctx-item {
+    width: 100%;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 10px;
+    border-radius: 7px;
+    border: 0;
+    background: transparent;
+    color: #e4f1ff;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .cb-ctx-item:hover, .cb-ctx-item:focus-visible {
+    background: rgba(108, 196, 255, 0.18);
+    color: #ffffff;
+    outline: none;
+  }
+  .cb-ctx-item.is-primary {
+    color: #84f7c3;
+    background: rgba(72, 218, 155, 0.11);
+  }
+  .cb-ctx-item.is-primary:hover {
+    background: rgba(72, 218, 155, 0.25);
+  }
+  .cb-flow-chip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    width: 100%;
+    text-align: left;
+    padding: 4px 7px;
+    border-radius: 5px;
+    border-left: 3px solid #34d399;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    border-right: 1px solid rgba(255, 255, 255, 0.06);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    background: rgba(7, 13, 24, 0.9);
+    color: #d8ecff;
+    font-family: var(--mono);
+    font-size: 10.1px;
+    cursor: pointer;
+  }
+  .cb-flow-chip:hover { background: rgba(255, 255, 255, 0.08); }
+  table.demo-db-grid {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--mono);
+    font-size: 10.5px;
+  }
+  table.demo-db-grid th, table.demo-db-grid td {
+    padding: 4px 7px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    text-align: left;
+    white-space: nowrap;
+  }
+  table.demo-db-grid th { color: #ffb86c; background: rgba(255, 184, 108, 0.08); }
 
   /* Bottom Bar Charts (Architectural Layers + Languages by LOC) */
   .cb-bars-grid {
@@ -1758,6 +1904,16 @@
     .form-grid { grid-template-columns: 1fr; }
     .cb-kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .cb-canvas-wrap { height: 370px; }
+    .cb-hud-layers, .cb-hud-tools {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      max-width: calc(100% - 16px);
+      scrollbar-width: none;
+      pointer-events: auto;
+    }
+    .cb-hud-layers::-webkit-scrollbar, .cb-hud-tools::-webkit-scrollbar { display: none; }
+    .cb-layer-chip, .cb-tool-btn { flex: 0 0 auto; white-space: nowrap; }
+    .cb-lock-banner { max-width: calc(100% - 16px); flex-wrap: wrap; border-radius: 10px; }
     .cb-bar-row { grid-template-columns: 110px minmax(0, 1fr) 76px; }
     .cube-arrow-btn { width: 38px; height: 38px; font-size: 16px; }
     .cube-scene { --cube-w: min(290px, 70vw); --cube-h: min(285px, 44vh); }
@@ -2284,18 +2440,28 @@
                 <span id="cbZoomPct" class="cb-tool-btn" style="cursor:default;min-width:44px;text-align:center;">85%</span>
                 <button type="button" id="cbZoomInBtn" class="cb-tool-btn" title="Zoom in">+</button>
                 <button type="button" id="cbCodeZoomBtn" class="cb-tool-btn" title="Zoom into selected card to read full source lines">&#128269; Code Zoom</button>
+                <button type="button" id="cbLockFileBtn" class="cb-tool-btn" title="Lock onto selected file &amp; scroll line-by-line tracing calls and data flows (L)">&#128274; Lock File</button>
+                <button type="button" id="cbDemoDbBtn" class="cb-tool-btn active" title="Show live Demo Database table cards &amp; SQL read/write data flow">&#128451; Demo DB</button>
                 <button type="button" id="cbLinkedListBtn" class="cb-tool-btn" title="Highlight sequential execution &amp; import chain">&harr; Linked List</button>
-                <button type="button" id="cbDataPathsBtn" class="cb-tool-btn active" title="Toggle glowing Bezier dependency &amp; call curves">&#10023; Data Paths</button>
+                <button type="button" id="cbDataPathsBtn" class="cb-tool-btn active" title="Toggle glowing Bezier dependency, call &amp; data-flow curves">&#10023; Data Paths</button>
                 <button type="button" id="cbTiltBtn" class="cb-tool-btn" title="Toggle 3D angled wall tilt">&#9671; 3D Tilt</button>
                 <button type="button" id="cbFitAllBtn" class="cb-tool-btn" title="Fit all architectural layers inside viewport">&#8862; Fit All</button>
               </div>
+              <div id="cbLockBanner" class="cb-lock-banner" role="status" aria-live="polite">
+                <span id="cbLockBannerText">&#128274; LOCKED</span>
+                <button type="button" id="cbLockOpenMonacoBtn" class="btn is-sm is-primary" style="padding:1px 7px;font-size:10px;">Open Monaco @ Line</button>
+                <button type="button" id="cbUnlockBannerBtn" class="btn is-sm" style="padding:1px 7px;font-size:10px;">Unlock (Esc)</button>
+              </div>
+              <div id="cbBeaconsHost" class="cb-beacons-host" aria-label="Off-screen active flow endpoints"></div>
               <canvas id="codeBrowseCanvas"></canvas>
               <div class="cb-hud-bottom">
-                <span>Drag pan &bull; Shift/Right-drag tilt 3D &bull; Scroll zoom &bull; Shift+scroll inside card lines &bull; Double-click zoom code</span>
+                <span id="cbHintBar">Drag pan &bull; Scroll zoom (or scroll code when Locked) &bull; Right-click: Open in Monaco at line &bull; L: Lock file</span>
                 <div class="cb-legend">
-                  <span><i class="cb-layer-dot" style="background:#48DA9B;display:inline-block;"></i> fn</span>
-                  <span><i class="cb-layer-dot" style="background:#b0a0ff;display:inline-block;"></i> class</span>
-                  <span><i class="cb-layer-dot" style="background:#ffb86c;display:inline-block;"></i> section</span>
+                  <span><i class="cb-layer-dot" style="background:#34d399;display:inline-block;"></i> fn call</span>
+                  <span><i class="cb-layer-dot" style="background:#c084fc;display:inline-block;"></i> local call</span>
+                  <span><i class="cb-layer-dot" style="background:#38bdf8;display:inline-block;"></i> import</span>
+                  <span><i class="cb-layer-dot" style="background:#ffb86c;display:inline-block;"></i> data read / DB</span>
+                  <span><i class="cb-layer-dot" style="background:#ff6b9d;display:inline-block;"></i> data write</span>
                   <span id="cbLodBadge" class="pill is-muted" style="font-size:9.5px;padding:1px 6px;">LOD: Highlights Preview</span>
                 </div>
               </div>
@@ -2313,11 +2479,13 @@
               <label for="cbJumpFileSelect" class="cb-insp-label">Jump &amp; Zoom to File</label>
               <select id="cbJumpFileSelect" class="sel mono" style="font-size:11px;background:#040811;border-color:rgba(108,196,255,0.28);"></select>
               <div style="display:flex;flex-wrap:wrap;gap:5px;">
-                <button type="button" id="cbZoomToFileBtn" class="btn is-sm is-sky">&#127919; Zoom to File</button>
-                <button type="button" id="cbReadCode3dBtn" class="btn is-sm is-purple">&#9645; Read Code (3D)</button>
-                <button type="button" id="cbShowFullFileBtn" class="btn is-sm">&lt;&gt; Show Full File</button>
+                <button type="button" id="cbZoomToFileBtn" class="btn is-sm is-sky">&#127919; Zoom</button>
+                <button type="button" id="cbInspLockBtn" class="btn is-sm is-primary">&#128274; Lock &amp; Scroll</button>
+                <button type="button" id="cbReadCode3dBtn" class="btn is-sm is-purple">&#9645; 3D Slab</button>
+                <button type="button" id="cbShowFullFileBtn" class="btn is-sm">&lt;&gt; Monaco</button>
+                <button type="button" id="cbQueryDbBtn" class="btn is-sm is-amber" style="display:none;">&#128451; Query DB</button>
                 <button type="button" id="cbFlipSelectedVarBtn" class="btn is-sm is-amber" style="display:none;">&#8644; Flip Var</button>
-                <button type="button" id="cbClearSelBtn" class="btn is-sm">Clear Selection</button>
+                <button type="button" id="cbClearSelBtn" class="btn is-sm">Clear</button>
               </div>
             </div>
 
@@ -2335,6 +2503,11 @@
               </div>
             </div>
             <div id="cbFnList" class="cb-fn-list"></div>
+
+            <div id="cbActiveFlowsWrap">
+              <div id="cbActiveFlowsHeading" class="cb-insp-label" style="margin-bottom:4px;">Active Scrolled Flows (0)</div>
+              <div id="cbActiveFlowsList" class="cb-conn-list"></div>
+            </div>
 
             <div>
               <div id="cbOutHeading" class="cb-insp-label" style="margin-bottom:4px;">Outgoing Connections (0)</div>
@@ -2518,18 +2691,27 @@
               </div>
             </div>
 
-            <div class="card">
+            <div class="card" style="border-color:var(--amber-border);">
               <h2>
-                <span>&#128295; Offline Schema Query Sandbox</span>
-                <button type="button" id="dbRunSandboxBtn" class="btn is-sm is-primary">&#9654; Run Query</button>
+                <span>&#128295; Live Demo Database &amp; SQL Sandbox</span>
+                <div style="display:flex;gap:5px;align-items:center;">
+                  <span id="dbDemoStatsPill" class="pill is-amber" style="font-size:10px;">Demo DB Ready</span>
+                  <button type="button" id="dbResetDemoBtn" class="btn is-sm" title="Restore seeded synthetic demo rows">Reset DB</button>
+                  <button type="button" id="dbRunSandboxBtn" class="btn is-sm is-primary">&#9654; Run Query</button>
+                </div>
               </h2>
-              <textarea id="dbSandboxSql" class="txt mono" rows="3" style="width:100%;" aria-label="Offline SQL query">SHOW TABLES;</textarea>
+              <textarea id="dbSandboxSql" class="txt mono" rows="3" style="width:100%;" aria-label="Demo SQL query">SELECT User_ID, Username, Role, Email_Enc FROM Users;</textarea>
               <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;">
+                <button type="button" class="btn is-sm is-amber" data-sql-preset="SELECT User_ID, Username, Role, Email_Enc FROM Users;">SELECT Users</button>
+                <button type="button" class="btn is-sm" data-sql-preset="SELECT * FROM Tech_Platform_Projects;">SELECT Projects</button>
+                <button type="button" class="btn is-sm" data-sql-preset="SELECT * FROM Login_Attempts;">Login Attempts</button>
+                <button type="button" class="btn is-sm" data-sql-preset="SELECT * FROM Audit_Events;">Audit Events</button>
                 <button type="button" class="btn is-sm" data-sql-preset="SHOW TABLES;">SHOW TABLES</button>
                 <button type="button" class="btn is-sm" data-sql-preset="DESCRIBE Users;">DESCRIBE Users</button>
-                <button type="button" class="btn is-sm" data-sql-preset="SHOW ENCRYPTED COLUMNS;">Encrypted Columns</button>
+                <button type="button" class="btn is-sm is-purple" data-sql-preset="SHOW ENCRYPTED COLUMNS;">Encrypted Columns</button>
+                <button type="button" class="btn is-sm is-sky" data-jump-wall="flow">View DB Data Flow &rarr;</button>
               </div>
-              <div id="dbSandboxOut" class="diff-preview" style="margin-top:8px;">Click Run Query to inspect scanned tables, columns, and PQENC:v1 / PQBIDX:v1 markers offline.</div>
+              <div id="dbSandboxOut" class="diff-preview" style="margin-top:8px;max-height:220px;">Click Run Query to query the live in-browser synthetic Demo Database (SELECT, COUNT, INSERT, SHOW TABLES, DESCRIBE, SHOW ENCRYPTED COLUMNS).</div>
             </div>
           </div>
         </div>
@@ -2644,6 +2826,15 @@
   </div>
 </section>
 
+<div id="cbContextMenu" class="cb-ctx-menu" role="menu" aria-label="CodeBrowse File Actions">
+  <div id="cbCtxHead" class="cb-ctx-head">file : L1</div>
+  <button type="button" id="cbCtxOpenMonaco" class="cb-ctx-item is-primary" role="menuitem"><span>&#9998; Open in Monaco at Line 1</span><span class="mono" style="font-size:10px;">Wall 2</span></button>
+  <button type="button" id="cbCtxToggleLock" class="cb-ctx-item" role="menuitem"><span>&#128274; Lock File for Scroll Trace</span><span class="mono" style="font-size:10px;">L</span></button>
+  <button type="button" id="cbCtxPin3d" class="cb-ctx-item" role="menuitem"><span>&#127919; Pin Scrolled Lines to 3D Slab</span><span class="mono" style="font-size:10px;">Wall 1</span></button>
+  <button type="button" id="cbCtxFlipVar" class="cb-ctx-item" role="menuitem" style="display:none;"><span>&#8644; Flip Variable on Line</span><span class="mono" style="font-size:10px;">Var</span></button>
+  <button type="button" id="cbCtxQueryDb" class="cb-ctx-item" role="menuitem" style="display:none;"><span>&#128451; Query Table in DB Panel</span><span class="mono" style="font-size:10px;">Wall 4</span></button>
+</div>
+
 <div id="toastHost" class="toast-host" aria-live="polite"></div>
 
 <!-- Optional CDN libraries (fully graceful offline fallback when unreachable) -->
@@ -2670,7 +2861,36 @@
   const MAX_FILE_BYTES = 250 * 1024;
   const MAX_TOTAL_FILES = 180;
 
-  /* ---------------- DEFAULT DEMO WORKSPACE ---------------- */
+  /* ---------------- DEFAULT DEMO WORKSPACE & SYNTHETIC DEMO DATABASE ---------------- */
+  function buildDefaultDemoDb() {
+    return {
+      Users: [
+        { User_ID: 1, Username: 'zak_admin', Role: 'admin', Email_Enc: 'PQENC:v1:dX1a9k...m8Q', Email_Idx: 'PQBIDX:v1:8f3c...a910', Password_Hash: '$argon2id$v=19$demo1', Is_Admin: 1, Created_At: '2026-10-01 09:12:00' },
+        { User_ID: 2, Username: 'whitney_m', Role: 'family', Email_Enc: 'PQENC:v1:kP7r2z...e2L', Email_Idx: 'PQBIDX:v1:4b91...c402', Password_Hash: '$argon2id$v=19$demo2', Is_Admin: 0, Created_At: '2026-10-14 14:40:00' },
+        { User_ID: 3, Username: 'guest_demo', Role: 'guest', Email_Enc: 'PQENC:v1:qN5v8w...t6R', Email_Idx: 'PQBIDX:v1:1e7a...f822', Password_Hash: '$argon2id$v=19$demo3', Is_Admin: 0, Created_At: '2026-11-08 18:05:00' },
+        { User_ID: 4, Username: 'auditor_ro', Role: 'auditor', Email_Enc: 'PQENC:v1:mC3y1b...x4W', Email_Idx: 'PQBIDX:v1:9a2d...e315', Password_Hash: '$argon2id$v=19$demo4', Is_Admin: 0, Created_At: '2026-12-01 11:22:00' },
+      ],
+      Login_Attempts: [
+        { Attempt_ID: 101, User_ID: 1, IP_Address: 'PQBIDX:v1:7a1f...901c', Outcome: 'SUCCESS', Attempted_At: '2026-12-06 20:01:12' },
+        { Attempt_ID: 102, User_ID: 2, IP_Address: 'PQBIDX:v1:3c8e...442b', Outcome: 'SUCCESS', Attempted_At: '2026-12-06 20:42:05' },
+        { Attempt_ID: 103, User_ID: 3, IP_Address: 'PQBIDX:v1:9f20...118a', Outcome: 'DENIED_BAD_PASS', Attempted_At: '2026-12-06 21:11:30' },
+        { Attempt_ID: 104, User_ID: 3, IP_Address: 'PQBIDX:v1:9f20...118a', Outcome: 'SUCCESS', Attempted_At: '2026-12-06 21:12:04' },
+        { Attempt_ID: 105, User_ID: 1, IP_Address: 'PQBIDX:v1:7a1f...901c', Outcome: 'PQC_TOKEN_REFRESH', Attempted_At: '2026-12-06 22:18:49' },
+      ],
+      Tech_Platform_Projects: [
+        { Project_ID: 201, User_ID: 1, Project_Name: 'Machina0 3D IDE', Ide_App: 'monaco', Files_JSON: 'PQENC:v1:eyJmaWxlcyI6OH0', Updated_At: '2026-12-06 23:30:00' },
+        { Project_ID: 202, User_ID: 1, Project_Name: 'Quantum Crypto Suite', Ide_App: 'monaco', Files_JSON: 'PQENC:v1:eyJsYW5ncyI6OH0', Updated_At: '2026-12-05 16:10:00' },
+        { Project_ID: 203, User_ID: 2, Project_Name: 'Holiday Vault Gallery', Ide_App: 'webstudio', Files_JSON: 'PQENC:v1:eyJ2YXVsdCI6MX0', Updated_At: '2026-12-04 19:25:00' },
+      ],
+      Audit_Events: [
+        { Event_ID: 501, User_ID: 1, Action: 'user_login', Target_Table: 'Users', Payload_Enc: 'PQENC:v1:a1b2c3...99', Recorded_At: '2026-12-06 20:01:12' },
+        { Event_ID: 502, User_ID: 1, Action: 'project_save', Target_Table: 'Tech_Platform_Projects', Payload_Enc: 'PQENC:v1:d4e5f6...41', Recorded_At: '2026-12-06 21:05:44' },
+        { Event_ID: 503, User_ID: 2, Action: 'vault_unlock', Target_Table: 'Login_Attempts', Payload_Enc: 'PQENC:v1:g7h8i9...72', Recorded_At: '2026-12-06 21:30:18' },
+        { Event_ID: 504, User_ID: 1, Action: 'winter_vault_logout', Target_Table: 'Users', Payload_Enc: 'PQENC:v1:j0k1l2...08', Recorded_At: '2026-12-06 22:14:02' },
+      ],
+    };
+  }
+
   function buildDemoFiles() {
     return {
       '.env.example': [
@@ -2692,17 +2912,33 @@
         'define(\'PQC_TOKEN_PREFIX\', \'PQENC:v1:\');',
         '$defaultKemAlgorithm = \'P384-ML-KEM-768\';',
         '$blindIndexPrefix = \'PQBIDX:v1:\';',
+        '$hmacDigestAlg = \'sha384\';',
         '',
         'class QuantumCryptoAdapter {',
+        '    public static function normalizeKey(): string {',
+        '        return getenv(\'APP_ENCRYPTION_KEY\') ?: \'\';',
+        '    }',
+        '',
         '    public static function sealField(string $plain, string $aad = \'\'): string {',
-        '        $key = getenv(\'APP_ENCRYPTION_KEY\') ?: \'\';',
-        '        return PQC_TOKEN_PREFIX . base64_encode($plain . \'|\' . $aad);',
+        '        $key = self::normalizeKey();',
+        '        $tag = hash(\'sha384\', $key . $aad);',
+        '        return PQC_TOKEN_PREFIX . base64_encode($plain . \'|\' . substr($tag, 0, 16));',
+        '    }',
+        '',
+        '    public static function openField(string $token): string {',
+        '        $raw = substr($token, strlen(PQC_TOKEN_PREFIX));',
+        '        return explode(\'|\', base64_decode($raw) ?: \'\')[0];',
         '    }',
         '',
         '    public static function blindIndex(string $value, string $context): string {',
-        '        global $blindIndexPrefix;',
+        '        global $blindIndexPrefix, $hmacDigestAlg;',
         '        $norm = strtolower(trim($value));',
-        '        return $blindIndexPrefix . hash(\'sha384\', $context . \':\' . $norm);',
+        '        return $blindIndexPrefix . hash($hmacDigestAlg, $context . \':\' . $norm);',
+        '    }',
+        '',
+        '    public static function issueSessionToken(int $uid): string {',
+        '        $payload = json_encode([\'uid\' => $uid, \'spec\' => PQC_SPEC_VERSION]);',
+        '        return self::sealField((string)$payload, \'session\');',
         '    }',
         '}',
       ].join('\n'),
@@ -2728,22 +2964,91 @@
       'src/auth.php': [
         '<?php',
         'require_once __DIR__ . \'/../config/crypto.php\';',
+        'require_once __DIR__ . \'/../config/local.php.example\';',
         '',
         '$sessionCookieLifetime = 3600;',
         '$maxLoginAttempts = 5;',
         '$activeDbHost = \'127.0.0.1\';',
         '',
-        'function lookupUserByEmail(PDO $pdo, string $email): ?array {',
-        '    $idx = QuantumCryptoAdapter::blindIndex($email, \'users.email\');',
-        '    $stmt = $pdo->prepare(\'SELECT User_ID, Username, Email_Enc FROM Users WHERE Email_Idx = :idx LIMIT 1\');',
-        '    $stmt->execute([\':idx\' => $idx]);',
-        '    $row = $stmt->fetch(PDO::FETCH_ASSOC);',
-        '    return $row ?: null;',
+        'function auditSecurityEvent(PDO $pdo, int $uid, string $action, string $table): void {',
+        '    $sealed = QuantumCryptoAdapter::sealField($action . \':\' . $table, \'audit\');',
+        '    $stmt = $pdo->prepare(\'INSERT INTO Audit_Events (User_ID, Action, Target_Table, Payload_Enc) VALUES (:u, :a, :t, :p)\');',
+        '    $stmt->execute([\':u\' => $uid, \':a\' => $action, \':t\' => $table, \':p\' => $sealed]);',
         '}',
         '',
-        'function logoutUserSession(): void {',
+        'function recordLoginAttempt(PDO $pdo, int $uid, string $ip, string $outcome): void {',
+        '    $ipIdx = QuantumCryptoAdapter::blindIndex($ip, \'login.ip\');',
+        '    $stmt = $pdo->prepare(\'INSERT INTO Login_Attempts (User_ID, IP_Address, Outcome) VALUES (:u, :ip, :o)\');',
+        '    $stmt->execute([\':u\' => $uid, \':ip\' => $ipIdx, \':o\' => $outcome]);',
+        '    auditSecurityEvent($pdo, $uid, \'login_\' . strtolower($outcome), \'Login_Attempts\');',
+        '}',
+        '',
+        'function lookupUserByEmail(PDO $pdo, string $email): ?array {',
+        '    $idx = QuantumCryptoAdapter::blindIndex($email, \'users.email\');',
+        '    $stmt = $pdo->prepare(\'SELECT User_ID, Username, Role, Email_Enc FROM Users WHERE Email_Idx = :idx LIMIT 1\');',
+        '    $stmt->execute([\':idx\' => $idx]);',
+        '    $row = $stmt->fetch(PDO::FETCH_ASSOC);',
+        '    if (!$row) { return null; }',
+        '    $row[\'email_plain\'] = QuantumCryptoAdapter::openField((string)$row[\'Email_Enc\']);',
+        '    return $row;',
+        '}',
+        '',
+        'function authenticateMember(PDO $pdo, string $email, string $ip): ?string {',
+        '    $user = lookupUserByEmail($pdo, $email);',
+        '    if (!$user) {',
+        '        recordLoginAttempt($pdo, 0, $ip, \'DENIED_BAD_PASS\');',
+        '        return null;',
+        '    }',
+        '    $uid = (int)$user[\'User_ID\'];',
+        '    recordLoginAttempt($pdo, $uid, $ip, \'SUCCESS\');',
+        '    $token = QuantumCryptoAdapter::issueSessionToken($uid);',
+        '    auditSecurityEvent($pdo, $uid, \'session_issued\', \'Users\');',
+        '    return $token;',
+        '}',
+        '',
+        'function countRecentFailures(PDO $pdo, string $ip): int {',
+        '    $ipIdx = QuantumCryptoAdapter::blindIndex($ip, \'login.ip\');',
+        '    $stmt = $pdo->prepare(\'SELECT COUNT(*) FROM Login_Attempts WHERE IP_Address = :ip\');',
+        '    $stmt->execute([\':ip\' => $ipIdx]);',
+        '    return (int)$stmt->fetchColumn();',
+        '}',
+        '',
+        'function logoutUserSession(PDO $pdo, int $uid): void {',
+        '    auditSecurityEvent($pdo, $uid, \'user_logout\', \'Users\');',
         '    $_SESSION = [];',
         '    session_destroy();',
+        '}',
+      ].join('\n'),
+      'src/projectRepo.php': [
+        '<?php',
+        'require_once __DIR__ . \'/../config/crypto.php\';',
+        'require_once __DIR__ . \'/auth.php\';',
+        '',
+        '$defaultIdeApp = \'monaco\';',
+        '$maxProjectsPerUser = 25;',
+        '',
+        'function listUserProjects(PDO $pdo, int $uid): array {',
+        '    $stmt = $pdo->prepare(\'SELECT Project_ID, Project_Name, Ide_App, Updated_At FROM Tech_Platform_Projects WHERE User_ID = :u\');',
+        '    $stmt->execute([\':u\' => $uid]);',
+        '    return $stmt->fetchAll(PDO::FETCH_ASSOC);',
+        '}',
+        '',
+        'function saveEncryptedProject(PDO $pdo, int $uid, string $name, string $json): void {',
+        '    $sealed = QuantumCryptoAdapter::sealField($json, \'project.files\');',
+        '    $stmt = $pdo->prepare(\'UPDATE Tech_Platform_Projects SET Files_JSON = :f WHERE User_ID = :u AND Project_Name = :n\');',
+        '    $stmt->execute([\':f\' => $sealed, \':u\' => $uid, \':n\' => $name]);',
+        '    auditSecurityEvent($pdo, $uid, \'project_save\', \'Tech_Platform_Projects\');',
+        '}',
+        '',
+        'function createProjectForEmail(PDO $pdo, string $email, string $name): bool {',
+        '    global $defaultIdeApp;',
+        '    $user = lookupUserByEmail($pdo, $email);',
+        '    if (!$user) { return false; }',
+        '    $sealed = QuantumCryptoAdapter::sealField(\'{}\', \'project.init\');',
+        '    $stmt = $pdo->prepare(\'INSERT INTO Tech_Platform_Projects (User_ID, Project_Name, Ide_App, Files_JSON) VALUES (:u, :n, :i, :f)\');',
+        '    $stmt->execute([\':u\' => $user[\'User_ID\'], \':n\' => $name, \':i\' => $defaultIdeApp, \':f\' => $sealed]);',
+        '    auditSecurityEvent($pdo, (int)$user[\'User_ID\'], \'project_create\', \'Tech_Platform_Projects\');',
+        '    return true;',
         '}',
       ].join('\n'),
       'src/flipWallClient.js': [
@@ -2752,7 +3057,7 @@
         'const apiEndpointUrl = \'/api/status.php\';',
         'let activeWallIndex = 0;',
         '',
-        'export function computeWallAngle(index, totalWalls = 3) {',
+        'export function computeWallAngle(index, totalWalls = 4) {',
         '  const step = 360 / totalWalls;',
         '  return ((index % totalWalls) + totalWalls) % totalWalls * step;',
         '}',
@@ -2763,10 +3068,11 @@
         '}',
       ].join('\n'),
       'sql/schema.sql': [
-        '-- Quantum-Safe ResumeSite Reference Schema',
+        '-- Quantum-Safe ResumeSite Reference Schema (Seeded in Live Demo DB)',
         'CREATE TABLE Users (',
         '  User_ID INT AUTO_INCREMENT PRIMARY KEY,',
         '  Username VARCHAR(80) NOT NULL,',
+        '  Role VARCHAR(32) NOT NULL DEFAULT \'guest\',',
         '  Email_Enc TEXT NOT NULL, -- PQENC:v1 AES-256-GCM',
         '  Email_Idx VARCHAR(96) NOT NULL, -- PQBIDX:v1 HMAC-SHA-384',
         '  Password_Hash VARCHAR(255) NOT NULL, -- Argon2id RFC 9106',
@@ -2776,7 +3082,9 @@
         '',
         'CREATE TABLE Login_Attempts (',
         '  Attempt_ID BIGINT AUTO_INCREMENT PRIMARY KEY,',
+        '  User_ID INT NOT NULL,',
         '  IP_Address VARCHAR(128) NOT NULL, -- PQBIDX:v1 widened column',
+        '  Outcome VARCHAR(40) NOT NULL,',
         '  Attempted_At TIMESTAMP DEFAULT CURRENT_TIMESTAMP',
         ');',
         '',
@@ -2785,7 +3093,17 @@
         '  User_ID INT NOT NULL,',
         '  Project_Name VARCHAR(160) NOT NULL,',
         '  Ide_App VARCHAR(40) NOT NULL DEFAULT \'monaco\',',
-        '  Files_JSON LONGTEXT NOT NULL -- PQENC:v1 optional seal',
+        '  Files_JSON LONGTEXT NOT NULL, -- PQENC:v1 AES-256-GCM',
+        '  Updated_At TIMESTAMP DEFAULT CURRENT_TIMESTAMP',
+        ');',
+        '',
+        'CREATE TABLE Audit_Events (',
+        '  Event_ID BIGINT AUTO_INCREMENT PRIMARY KEY,',
+        '  User_ID INT NOT NULL,',
+        '  Action VARCHAR(64) NOT NULL,',
+        '  Target_Table VARCHAR(64) NOT NULL,',
+        '  Payload_Enc TEXT NOT NULL, -- PQENC:v1 AES-256-GCM',
+        '  Recorded_At TIMESTAMP DEFAULT CURRENT_TIMESTAMP',
         ');',
       ].join('\n'),
       'scripts/crypto_verify.py': [
@@ -2809,8 +3127,9 @@
     soundEnabled: false,
     files: { ...defaultDemo },
     originals: { ...defaultDemo },
-    openTabs: ['config/crypto.php', 'src/auth.php', 'src/flipWallClient.js'],
-    activeFile: 'config/crypto.php',
+    openTabs: ['src/auth.php', 'config/crypto.php', 'src/projectRepo.php', 'sql/schema.sql'],
+    activeFile: 'src/auth.php',
+    demoDb: buildDefaultDemoDb(),
     activeArchTab: 'overview',
     activeSidePane: 'explorer',
     activeDrawerTab: 'console',
@@ -3008,6 +3327,7 @@
         flipHistory: state.flipHistory.slice(0, 20),
         dbProfiles: state.dbProfiles,
         activeDbProfileId: state.activeDbProfileId,
+        demoDb: state.demoDb,
       });
       localStorage.setItem(STORAGE_KEY, payload);
       updateCacheMeters();
@@ -3057,6 +3377,18 @@
         });
       }
       if (parsed.activeDbProfileId) state.activeDbProfileId = String(parsed.activeDbProfileId);
+      if (parsed.demoDb && typeof parsed.demoDb === 'object') state.demoDb = parsed.demoDb;
+      // Seamlessly upgrade untouched older demo caches to the richer multi-table scrollable stack
+      const isUntouchedOldDemo = state.sourceMode === 'demo' && !('src/projectRepo.php' in state.files)
+        && Object.keys(state.files).every((k) => state.files[k] === state.originals[k]);
+      if (isUntouchedOldDemo) {
+        const fresh = buildDemoFiles();
+        state.files = { ...fresh };
+        state.originals = { ...fresh };
+        state.activeFile = 'src/auth.php';
+        state.openTabs = ['src/auth.php', 'config/crypto.php', 'src/projectRepo.php', 'sql/schema.sql'];
+        state.demoDb = buildDefaultDemoDb();
+      }
       return true;
     } catch (_) { return false; }
   }
@@ -3460,6 +3792,210 @@
       }
     });
 
+    // Ensure every scanned SQL table has synthetic rows in state.demoDb & expose virtual Demo DB cards for CodeBrowse!
+    if (!state.demoDb || typeof state.demoDb !== 'object') state.demoDb = buildDefaultDemoDb();
+    const dbTableNodes = [];
+    for (const tbl of tables) {
+      if (!Array.isArray(state.demoDb[tbl.name])) {
+        const synth = [];
+        for (let r = 1; r <= 2; r++) {
+          const row = {};
+          for (const col of tbl.columns) {
+            if (/ID$/i.test(col.name)) row[col.name] = r;
+            else if (col.pqc === 'PQENC:v1') row[col.name] = `PQENC:v1:demo_${r}...`;
+            else if (col.pqc === 'PQBIDX:v1') row[col.name] = `PQBIDX:v1:idx${r}...`;
+            else if (col.pqc === 'Argon2id') row[col.name] = `$argon2id$demo_${r}`;
+            else if (/INT|BIGINT|TINYINT/i.test(col.type)) row[col.name] = r;
+            else if (/TIME|DATE/i.test(col.type)) row[col.name] = `2026-12-06 23:0${r}:00`;
+            else row[col.name] = `sample_${col.name.toLowerCase()}_${r}`;
+          }
+          synth.push(row);
+        }
+        state.demoDb[tbl.name] = synth;
+      }
+      dbTableNodes.push({
+        id: `db:${tbl.name}`,
+        isDbNode: true,
+        tableName: tbl.name,
+        name: `DB: ${tbl.name}`,
+        path: `demo_db://${tbl.name}`,
+        schemaFile: tbl.file,
+        schemaLine: tbl.line,
+        layer: 'demo-db',
+        layerLabel: 'Live Demo Database',
+        layerColor: '#f59e0b',
+        lang: 'demo_db',
+        columns: tbl.columns,
+        rows: state.demoDb[tbl.name],
+        lines: tbl.columns.length + state.demoDb[tbl.name].length,
+        fnCount: tbl.columns.length,
+        parts: tbl.columns.map((c, ci) => ({ name: c.name, kind: c.pqc ? 'cls' : 'sec', start: ci + 1, end: ci + 1, colType: c.type, pqc: c.pqc })),
+      });
+    }
+
+    // Build granular LINE-LEVEL flows (calls vs local calls vs imports vs data reads vs data writes!)
+    // Categories: 'call' (#34d399), 'internal_call' (#c084fc), 'import' (#38bdf8), 'data_read' (#ffb86c), 'data_write' (#ff6b9d)
+    const FLOW_COLORS = {
+      call: '#34d399',
+      internal_call: '#c084fc',
+      import: '#38bdf8',
+      data_read: '#ffb86c',
+      data_write: '#ff6b9d',
+    };
+    const lineFlows = new Map(); // filePath -> array of flow entries
+    const dbEdges = []; // summary edges connecting file idx -> db:TableName
+    const dbEdgeSeen = new Set();
+
+    const addLineFlow = (filePath, item) => {
+      if (!lineFlows.has(filePath)) lineFlows.set(filePath, []);
+      const list = lineFlows.get(filePath);
+      if (list.some((x) => x.line === item.line && x.targetKey === item.targetKey && x.category === item.category && x.label === item.label)) return;
+      list.push({ ...item, color: FLOW_COLORS[item.category] || '#38bdf8' });
+    };
+
+    const allTableNames = tables.map((t) => t.name);
+    filesMeta.forEach((f, i) => {
+      const rawLines = String(state.files[f.path] ?? '').split(/\r?\n/);
+      const dir = f.path.includes('/') ? f.path.slice(0, f.path.lastIndexOf('/')) : '';
+      const localFns = f.parts.filter((p) => p.kind === 'fn' && p.name.length >= 3);
+
+      for (let li = 0; li < rawLines.length; li++) {
+        const ln = li + 1;
+        const line = rawLines[li];
+        const trim = line.trim();
+        if (!trim || trim.startsWith('//') || trim.startsWith('#') || trim.startsWith('--') || trim.startsWith('*')) continue;
+
+        // 1. Module imports / requires
+        let m = line.match(/(?:require|include)(?:_once)?\s*\(?\s*(?:__DIR__\s*\.\s*)?['"]([^'"]+)['"]/);
+        if (m) {
+          const cand = resolveRelPath(dir, m[1]);
+          if (relLookup.has(cand)) {
+            const ti = relLookup.get(cand);
+            addLineFlow(f.path, { line: ln, category: 'import', kind: 'require', targetKey: `file:${ti}`, targetIdx: ti, targetLine: 1, label: `import ${filesMeta[ti].name}` });
+          }
+        }
+        m = line.match(/(?:from|import|require\()\s*['"](\.[^'"]+)['"]/);
+        if (m) {
+          const base = resolveRelPath(dir, m[1]);
+          for (const ext of ['', '.js', '.mjs', '.ts', '.tsx']) {
+            if (relLookup.has(base + ext)) {
+              const ti = relLookup.get(base + ext);
+              addLineFlow(f.path, { line: ln, category: 'import', kind: 'import', targetKey: `file:${ti}`, targetIdx: ti, targetLine: 1, label: `import ${filesMeta[ti].name}` });
+              break;
+            }
+          }
+        }
+
+        // 2. Demo Database SQL Data Flow (READ = amber #ffb86c, WRITE = rose #ff6b9d)
+        for (const tName of allTableNames) {
+          if (f.lang === 'sql') continue;
+          const isWrite = new RegExp(`\\b(?:INSERT\\s+INTO|UPDATE|DELETE\\s+FROM|REPLACE\\s+INTO)\\s+[\`"]?${tName}\\b`, 'i').test(line);
+          const isRead = !isWrite && new RegExp(`\\b(?:FROM|JOIN)\\s+[\`"]?${tName}\\b`, 'i').test(line);
+          if (isWrite || isRead) {
+            const cat = isWrite ? 'data_write' : 'data_read';
+            const op = /INSERT/i.test(line) ? 'INSERT' : /UPDATE/i.test(line) ? 'UPDATE' : /DELETE/i.test(line) ? 'DELETE' : 'SELECT';
+            const tblObj = tables.find((t) => t.name === tName);
+            let targetColLine = 1;
+            if (tblObj) {
+              const colIdx = tblObj.columns.findIndex((c) => c.name.length >= 4 && line.includes(c.name));
+              if (colIdx >= 0) targetColLine = colIdx + 1;
+            }
+            addLineFlow(f.path, {
+              line: ln,
+              category: cat,
+              kind: `sql_${op.toLowerCase()}`,
+              targetKey: `db:${tName}`,
+              targetDb: tName,
+              targetLine: targetColLine,
+              label: `${op} ${tName}`,
+            });
+            const ek = `${i}->db:${tName}:${cat}`;
+            if (!dbEdgeSeen.has(ek)) {
+              dbEdgeSeen.add(ek);
+              dbEdges.push({ from: i, toDb: tName, category: cat, op, line: ln, label: `${op} ${tName}` });
+            }
+          }
+        }
+
+        // 3. Env / Config data reads (amber #ffb86c)
+        for (const ev of envDefs) {
+          if (ev.idx === i) continue;
+          if (line.includes(ev.name)) {
+            const evVar = variables.find((vv) => vv.file === filesMeta[ev.idx].path && vv.name === ev.name);
+            addLineFlow(f.path, {
+              line: ln,
+              category: 'data_read',
+              kind: 'env_read',
+              targetKey: `file:${ev.idx}`,
+              targetIdx: ev.idx,
+              targetLine: evVar ? evVar.line : 1,
+              label: `ENV ${ev.name}`,
+            });
+          }
+        }
+
+        // 4. Same-file INTERNAL function / self:: method calls (electric violet #c084fc)
+        const isDeclLine = /^(?:export\s+)?(?:async\s+)?(?:(?:public|private|protected|static|final)\s+)*(?:function|def|fn|fun)\s+/.test(trim);
+        if (!isDeclLine) {
+          for (const lf of localFns) {
+            if (ln === lf.start) continue;
+            if (new RegExp(`(?<![A-Za-z0-9_])(?:self::|this\\.)?${lf.name}\\s*\\(`).test(line)) {
+              addLineFlow(f.path, {
+                line: ln,
+                category: 'internal_call',
+                kind: 'local_call',
+                targetKey: `file:${i}`,
+                targetIdx: i,
+                targetLine: lf.start,
+                label: `↻ ${lf.name}()`,
+              });
+            }
+          }
+        }
+
+        // 5. Cross-file Class::method() / function() calls (emerald #34d399; seal/encrypt writes = rose #ff6b9d)
+        const staticCallRe = /([A-Za-z_][A-Za-z0-9_]*)::([A-Za-z_][A-Za-z0-9_]*)\s*\(/g;
+        let sm;
+        while ((sm = staticCallRe.exec(line)) !== null) {
+          const [, clsName, mName] = sm;
+          if (clsName === 'self' || clsName === 'static' || clsName === 'parent') continue;
+          const cd = classDefs.find((c) => c.name === clsName && c.idx !== i);
+          if (cd) {
+            const tf = filesMeta[cd.idx];
+            const mp = tf.parts.find((p) => p.name === mName) || tf.parts.find((p) => p.name === clsName);
+            const isSealData = /seal|encrypt|blindIndex|openField|hash/i.test(mName);
+            addLineFlow(f.path, {
+              line: ln,
+              category: isSealData ? (/open|blind/i.test(mName) ? 'data_read' : 'data_write') : 'call',
+              kind: isSealData ? 'crypto_flow' : 'static_call',
+              targetKey: `file:${cd.idx}`,
+              targetIdx: cd.idx,
+              targetLine: mp ? mp.start : 1,
+              label: `${clsName}::${mName}()`,
+            });
+          }
+        }
+        if (!isDeclLine) {
+          for (const fd of fnDefs) {
+            if (fd.idx === i) continue;
+            if (new RegExp(`(?<![A-Za-z0-9_:])${fd.name}\\s*\\(`).test(line)) {
+              const tf = filesMeta[fd.idx];
+              const fp = tf.parts.find((p) => p.name === fd.name);
+              addLineFlow(f.path, {
+                line: ln,
+                category: 'call',
+                kind: 'fn_call',
+                targetKey: `file:${fd.idx}`,
+                targetIdx: fd.idx,
+                targetLine: fp ? fp.start : 1,
+                label: `${fd.name}()`,
+              });
+            }
+          }
+        }
+      }
+    });
+
     const layers = Array.from(layerMap.values()).sort((a, b) => b.loc - a.loc);
     const secPassed = secChecks.filter((s) => s.hit).length;
     const scanMs = Math.max(0.2, Math.round((performance.now() - t0) * 10) / 10);
@@ -3469,6 +4005,10 @@
       symbols,
       variables,
       tables,
+      dbTableNodes,
+      dbEdges,
+      lineFlows,
+      flowColors: FLOW_COLORS,
       langCounts,
       langLoc,
       totalLines,
@@ -3481,7 +4021,7 @@
     };
     renderAllViews();
     if (announce) {
-      const msg = `Scanned ${filesMeta.length} files (${totalLines} LOC, ${symbols.length} symbols, ${variables.length} vars, ${edges.length} edges) in ${scanMs} ms.`;
+      const msg = `Scanned ${filesMeta.length} files (${totalLines} LOC, ${symbols.length} symbols, ${variables.length} vars, ${edges.length + dbEdges.length} paths, ${dbTableNodes.length} demo DB tables) in ${scanMs} ms.`;
       pushLog(msg, 'ok');
       toast(msg);
     }
@@ -5148,15 +5688,39 @@
     }
   }
 
+  function renderDemoDbTableHtml(rows, colsOverride = null) {
+    if (!rows || !rows.length) return '<span class="diff-ctx">(0 rows returned)</span>';
+    const cols = colsOverride || Object.keys(rows[0]);
+    const head = cols.map((c) => `<th>${escapeHtml(c)}</th>`).join('');
+    const body = rows.map((r) => `<tr>${cols.map((c) => {
+      const val = String(r[c] ?? '');
+      const style = /^PQENC:v1:|^PQBIDX:v1:/.test(val) ? 'color:#c8b6ff;' : /^\$argon2id/.test(val) ? 'color:#7ef2be;' : '';
+      return `<td style="${style}">${escapeHtml(val)}</td>`;
+    }).join('')}</tr>`).join('');
+    return `<div style="overflow:auto;"><table class="demo-db-grid"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>` +
+      `<div style="color:#7f96b2;font-size:10px;margin-top:4px;">${rows.length} row(s) from live in-browser Demo DB</div>`;
+  }
+
+  function updateDemoDbBadge() {
+    const el = $('dbDemoStatsPill');
+    if (!el || !state.demoDb) return;
+    const tNames = Object.keys(state.demoDb);
+    const totalRows = tNames.reduce((a, k) => a + (Array.isArray(state.demoDb[k]) ? state.demoDb[k].length : 0), 0);
+    el.textContent = `${tNames.length} tables • ${totalRows} rows`;
+  }
+
   function runOfflineSqlSandbox() {
     const q = String($('dbSandboxSql')?.value || '').trim();
     const out = $('dbSandboxOut');
     if (!out) return;
+    updateDemoDbBadge();
+
     if (/^SHOW\s+TABLES\b/i.test(q)) {
       if (!scanIndex.tables.length) { out.innerHTML = '<span class="diff-ctx">(0 tables scanned)</span>'; return; }
-      out.innerHTML = scanIndex.tables.map((t) =>
-        `<span class="diff-add">${escapeHtml(t.name.padEnd(28, ' '))} | ${t.columns.length} cols | ${escapeHtml(t.file)}:L${t.line}</span>`
-      ).join('');
+      out.innerHTML = scanIndex.tables.map((t) => {
+        const rc = (state.demoDb && state.demoDb[t.name]) ? state.demoDb[t.name].length : 0;
+        return `<span class="diff-add">${escapeHtml(t.name.padEnd(26, ' '))} | ${t.columns.length} cols | ${String(rc).padStart(2, ' ')} demo rows | ${escapeHtml(t.file)}:L${t.line}</span>`;
+      }).join('');
       return;
     }
     const dm = q.match(/^(?:DESCRIBE|DESC)\s+([A-Za-z_][A-Za-z0-9_]*)/i);
@@ -5178,7 +5742,55 @@
         : '<span class="diff-ctx">No PQENC:v1 / PQBIDX:v1 / Argon2id column comments found.</span>';
       return;
     }
-    out.innerHTML = '<span class="diff-ctx">Offline sandbox supports: SHOW TABLES; | DESCRIBE &lt;Table&gt;; | SHOW ENCRYPTED COLUMNS; (set an HTTP Bridge URL for live SQL).</span>';
+
+    // SELECT query execution against in-browser Demo Database
+    const sm = q.match(/^SELECT\s+([\s\S]+?)\s+FROM\s+[`"]?([A-Za-z_][A-Za-z0-9_]*)[`"]?(?:\s+WHERE\s+([A-Za-z_][A-Za-z0-9_]*)\s*=\s*['"]?([^'";]+)['"]?)?(?:\s+LIMIT\s+(\d+))?\s*;?$/i);
+    if (sm) {
+      const [, colsRaw, tblNameRaw, wCol, wVal, limRaw] = sm;
+      const actualKey = Object.keys(state.demoDb || {}).find((k) => k.toLowerCase() === tblNameRaw.toLowerCase());
+      if (!actualKey) { out.innerHTML = `<span class="diff-del">Demo table "${escapeHtml(tblNameRaw)}" not found. Try SHOW TABLES;</span>`; return; }
+      let rows = (state.demoDb[actualKey] || []).slice();
+      if (wCol) {
+        rows = rows.filter((r) => {
+          const rk = Object.keys(r).find((k) => k.toLowerCase() === wCol.toLowerCase());
+          return rk !== undefined && String(r[rk]).toLowerCase() === String(wVal).trim().toLowerCase();
+        });
+      }
+      if (/^COUNT\s*\(\s*\*\s*\)$/i.test(colsRaw.trim())) {
+        out.innerHTML = renderDemoDbTableHtml([{ Table: actualKey, 'COUNT(*)': rows.length }]);
+        return;
+      }
+      if (limRaw) rows = rows.slice(0, Math.max(0, parseInt(limRaw, 10) || 10));
+      const wantedCols = colsRaw.trim() === '*'
+        ? null
+        : colsRaw.split(',').map((s) => s.trim()).filter(Boolean).map((wc) => {
+            if (!rows.length) return wc;
+            return Object.keys(rows[0]).find((k) => k.toLowerCase() === wc.toLowerCase()) || wc;
+          });
+      out.innerHTML = renderDemoDbTableHtml(rows, wantedCols);
+      return;
+    }
+
+    // INSERT INTO <table> (c1, c2) VALUES (v1, v2);
+    const im = q.match(/^INSERT\s+INTO\s+[`"]?([A-Za-z_][A-Za-z0-9_]*)[`"]?\s*\(([^)]+)\)\s*VALUES\s*\(([^)]+)\)\s*;?$/i);
+    if (im) {
+      const [, tblNameRaw, colsRaw, valsRaw] = im;
+      const actualKey = Object.keys(state.demoDb || {}).find((k) => k.toLowerCase() === tblNameRaw.toLowerCase());
+      if (!actualKey) { out.innerHTML = `<span class="diff-del">Demo table "${escapeHtml(tblNameRaw)}" not found.</span>`; return; }
+      const cols = colsRaw.split(',').map((s) => s.trim().replace(/[`"]/g, ''));
+      const vals = valsRaw.split(',').map((s) => s.trim().replace(/^['"]|['"]$/g, ''));
+      const newRow = {};
+      cols.forEach((c, idx) => { newRow[c] = vals[idx] ?? ''; });
+      state.demoDb[actualKey].push(newRow);
+      saveStateNow(true);
+      updateDemoDbBadge();
+      codeBrowseApi.rebuild();
+      out.innerHTML = `<span class="diff-add">✓ Inserted 1 row into Demo DB table ${escapeHtml(actualKey)} (total: ${state.demoDb[actualKey].length} rows). Cached to localStorage.</span>`;
+      toast(`Inserted row into Demo DB: ${actualKey}`);
+      return;
+    }
+
+    out.innerHTML = '<span class="diff-ctx">Demo DB supports: SELECT * FROM Users [WHERE col=val] [LIMIT n]; | SELECT COUNT(*) FROM ...; | INSERT INTO tbl (cols) VALUES (vals); | SHOW TABLES; | DESCRIBE &lt;Table&gt;; | SHOW ENCRYPTED COLUMNS;</span>';
   }
 
   /* ---------------- MASTER VIEW REFRESH ---------------- */
@@ -5215,6 +5827,7 @@
     renderEditorTabs();
     renderDrawer();
     renderDbSchemaAndVars();
+    updateDemoDbBadge();
     codeBrowseApi.rebuild();
     cubeController.refreshFaces();
     updateCacheMeters();
@@ -5224,37 +5837,105 @@
   const codeBrowseApi = (function createCodeBrowseEngine() {
     let mode = 'codebrowse'; // 'codebrowse' | 'original'
     let showDataPaths = true;
+    let showDemoDb = true;
     let linkedListMode = false;
     let tiltMode = false;
     let fnOnlyFilter = false;
     let hiddenLayers = new Set();
-    let selectedFileIdx = 0;
+    let selectedKey = ''; // 'file:0' | 'db:Users'
     let selectedPartIdx = -1;
-    let hoveredFileIdx = -1;
+    let hoveredKey = '';
+    let lockedKey = ''; // 'file:<idx>' when locked onto a single file for scroll-trace
+    let lockedFocusLine = 1;
+    let hoveredLineNum = -1;
     let searchQuery = '';
+
+    // Context menu target
+    let ctxTarget = null; // { key, file, dbNode, line, varId }
 
     // Pan / Zoom / 3D Tilt & Orbital camera
     let camX = 0, camY = 0, zoom = 0.85;
     let targetCamX = 0, targetCamY = 0, targetZoom = 0.85;
     let tiltX = 0, tiltY = 0;
     let orbYaw = 0.45, orbPitch = -0.22;
-    let cardScrollMap = new Map(); // filePath -> first visible line offset
-    let cardRects = []; // { idx, x, y, w, h, file }
-    let bandRects = []; // { layer, x, y, w, h }
-    let orbNodes = []; // { idx, sx, sy, sr, z }
+    let cardScrollMap = new Map(); // cardKey -> first visible 0-based line offset
+    let cardRects = []; // { key, isDbNode, idx, dbNode, file, x, y, w, h }
+    let bandRects = []; // { layer, x, y, w, h, count }
+    let orbNodes = []; // { key, file, dbNode, isDbNode, sx, sy, sr, z }
     let hasFittedOnce = false;
     let pulseT = 0;
-    let dragging = false, dragMode = 'pan', lastX = 0, lastY = 0, downX = 0, downY = 0;
+    let lastBeaconSig = '';
+    let lastActiveFlowSig = '';
+    let dragging = false, dragMode = 'pan', downBtn = 0, lastX = 0, lastY = 0, downX = 0, downY = 0;
+
+    const CARD_W = 204;
+    const CARD_H = 248;
+    const FULL_LINE_STEP = 7.7;
+    const FULL_MAX_VIS = 26;
+    const MINI_LINE_STEP = 4.9;
+    const MINI_MAX_VIS = 42;
 
     function getCanvas() { return $('codeBrowseCanvas'); }
     function getWrap() { return $('codeBrowseWrap'); }
 
+    function resolveNode(key) {
+      if (!key) return null;
+      if (key.startsWith('db:')) {
+        const name = key.slice(3);
+        const dn = (scanIndex.dbTableNodes || []).find((d) => d.tableName === name);
+        return dn ? { key, isDbNode: true, dbNode: dn, file: null } : null;
+      }
+      if (key.startsWith('file:')) {
+        const idx = parseInt(key.slice(5), 10);
+        const f = scanIndex.files[idx];
+        return f ? { key, isDbNode: false, file: f, dbNode: null } : null;
+      }
+      return null;
+    }
+
+    function getCardScroll(key, totalLines) {
+      const maxOff = Math.max(0, totalLines - 8);
+      return Math.max(0, Math.min(maxOff, Math.floor(cardScrollMap.get(key) || 0)));
+    }
+
+    function getScrolledLineForKey(key) {
+      const n = resolveNode(key);
+      if (!n || n.isDbNode) return 1;
+      if (lockedKey === key) return Math.max(1, Math.min(n.file.lines, lockedFocusLine));
+      const off = getCardScroll(key, n.file.lines);
+      return Math.max(1, Math.min(n.file.lines, off + 1));
+    }
+
+    function computeLineAtWorldY(cr, wy, isFullLod) {
+      const total = cr.isDbNode ? cr.dbNode.columns.length : cr.file.lines;
+      if (total <= 0) return 1;
+      const relY = wy - (cr.y + 32);
+      if (relY < 0) return 1;
+      const off = getCardScroll(cr.key, total);
+      const step = isFullLod ? FULL_LINE_STEP : MINI_LINE_STEP;
+      const visCount = isFullLod ? FULL_MAX_VIS : MINI_MAX_VIS;
+      if (isFullLod) {
+        return Math.max(1, Math.min(total, off + Math.floor(relY / step) + 1));
+      }
+      const ratio = Math.max(0, Math.min(1, relY / Math.max(1, cr.h - 36)));
+      return Math.max(1, Math.min(total, off + Math.floor(ratio * Math.min(total, visCount)) + 1));
+    }
+
     function layoutCards() {
       cardRects = [];
       bandRects = [];
-      const visibleLayers = scanIndex.layers.filter((l) => !hiddenLayers.has(l.id));
-      const cardW = 192;
-      const cardH = 240;
+      const allLayers = scanIndex.layers.slice();
+      if (showDemoDb && (scanIndex.dbTableNodes || []).length > 0) {
+        allLayers.push({
+          id: 'demo-db',
+          label: 'Live Demo Database',
+          color: '#f59e0b',
+          isDbLayer: true,
+          files: scanIndex.dbTableNodes.map((d) => d.path),
+          loc: scanIndex.dbTableNodes.reduce((a, d) => a + d.rows.length, 0),
+        });
+      }
+      const visibleLayers = allLayers.filter((l) => !hiddenLayers.has(l.id));
       const gapX = 24;
       const bandGapX = 36;
       const bandGapY = 46;
@@ -5264,23 +5945,29 @@
       const maxPerRow = 6;
       const maxTierCols = 5;
 
-      // Measure each architectural layer band first
       const measured = [];
       for (const layer of visibleLayers) {
-        const layerFiles = scanIndex.files.filter((f) => f.layer === layer.id);
-        if (!layerFiles.length) continue;
-        const rows = Math.ceil(layerFiles.length / maxPerRow);
-        const cols = Math.min(maxPerRow, layerFiles.length);
-        const w = bandPadX * 2 + cols * cardW + Math.max(0, cols - 1) * gapX;
+        const items = layer.isDbLayer
+          ? (scanIndex.dbTableNodes || []).map((dn) => ({ key: dn.id, isDbNode: true, dbNode: dn, file: null }))
+          : scanIndex.files.filter((f) => f.layer === layer.id).map((f) => ({ key: `file:${f.id}`, isDbNode: false, file: f, dbNode: null }));
+        if (!items.length) continue;
+        const rows = Math.ceil(items.length / maxPerRow);
+        const cols = Math.min(maxPerRow, items.length);
+        const cardH = layer.isDbLayer ? 204 : CARD_H;
+        const w = bandPadX * 2 + cols * CARD_W + Math.max(0, cols - 1) * gapX;
         const h = bandPadTop + rows * cardH + Math.max(0, rows - 1) * 24 + bandPadBot;
-        measured.push({ layer, layerFiles, rows, cols, w, h });
+        measured.push({ layer, items, rows, cols, w, h, cardH });
       }
 
-      // Pack adjacent compact layers side-by-side into widescreen horizontal tiers (Automaton Voice look!)
       const tiers = [];
       let curTier = [];
       let curCols = 0;
       for (const m of measured) {
+        if (m.layer.isDbLayer) {
+          if (curTier.length) { tiers.push(curTier); curTier = []; curCols = 0; }
+          tiers.push([m]);
+          continue;
+        }
         if (curTier.length > 0 && (curCols + m.cols > maxTierCols || m.rows > 1 || curTier[0].rows > 1)) {
           tiers.push(curTier);
           curTier = [];
@@ -5297,20 +5984,23 @@
         const tierH = Math.max(...tier.map((m) => m.h));
         let bx = -tierW / 2;
         for (const m of tier) {
-          bandRects.push({ layer: m.layer, x: bx, y: cursorY, w: m.w, h: m.h, count: m.layerFiles.length });
-          m.layerFiles.forEach((f, k) => {
+          bandRects.push({ layer: m.layer, x: bx, y: cursorY, w: m.w, h: m.h, count: m.items.length });
+          m.items.forEach((it, k) => {
             const r = Math.floor(k / maxPerRow);
             const c = k % maxPerRow;
-            const rowCols = r === m.rows - 1 ? (m.layerFiles.length - r * maxPerRow) : maxPerRow;
-            const rowW = rowCols * cardW + Math.max(0, rowCols - 1) * gapX;
+            const rowCols = r === m.rows - 1 ? (m.items.length - r * maxPerRow) : maxPerRow;
+            const rowW = rowCols * CARD_W + Math.max(0, rowCols - 1) * gapX;
             const startX = bx + (m.w - rowW) / 2;
             cardRects.push({
-              idx: f.id,
-              x: startX + c * (cardW + gapX),
-              y: cursorY + bandPadTop + r * (cardH + 24),
-              w: cardW,
-              h: cardH,
-              file: f,
+              key: it.key,
+              isDbNode: it.isDbNode,
+              idx: it.file ? it.file.id : -1,
+              file: it.file,
+              dbNode: it.dbNode,
+              x: startX + c * (CARD_W + gapX),
+              y: cursorY + bandPadTop + r * (m.cardH + 24),
+              w: CARD_W,
+              h: m.cardH,
             });
           });
           bx += m.w + bandGapX;
@@ -5320,6 +6010,7 @@
     }
 
     function fitAll(instant = false) {
+      if (lockedKey) unlockFile(true);
       const wrap = getWrap();
       if (!wrap || !cardRects.length) return;
       const vw = Math.max(300, wrap.clientWidth);
@@ -5332,7 +6023,7 @@
       const bw = Math.max(220, maxX - minX);
       const bh = Math.max(220, maxY - minY);
       const padTop = 74, padBot = 38, padSide = 28;
-      const z = Math.min(1.35, Math.max(0.28, Math.min((vw - padSide * 2) / bw, (vh - padTop - padBot) / bh)));
+      const z = Math.min(1.28, Math.max(0.26, Math.min((vw - padSide * 2) / bw, (vh - padTop - padBot) / bh)));
       targetZoom = z;
       targetCamX = (minX + maxX) / 2;
       targetCamY = (minY + maxY) / 2 - (padTop - padBot) / (2 * z);
@@ -5340,15 +6031,121 @@
       hasFittedOnce = true;
     }
 
-    function zoomToCard(fileIdx, closeRead = false) {
-      const cr = cardRects.find((c) => c.idx === fileIdx);
+    function zoomToKey(key, closeRead = false) {
+      const cr = cardRects.find((c) => c.key === key);
       if (!cr) return;
-      selectedFileIdx = fileIdx;
+      selectedKey = key;
       targetCamX = cr.x + cr.w / 2;
-      targetZoom = closeRead ? 1.52 : 1.08;
-      // Offset Y down slightly so full card clears top HUD toolbar cleanly
-      targetCamY = cr.y + cr.h / 2 - (closeRead ? 14 : 18);
+      targetZoom = closeRead ? 1.48 : 1.05;
+      targetCamY = cr.y + cr.h / 2 - (closeRead ? 18 : 16);
       renderInspector();
+    }
+
+    function updateLockBanner() {
+      const banner = $('cbLockBanner');
+      const btn = $('cbLockFileBtn');
+      const inspBtn = $('cbInspLockBtn');
+      const isLocked = !!lockedKey;
+      btn?.classList.toggle('active', isLocked);
+      if (btn) btn.innerHTML = isLocked ? '&#128275; Unlock File' : '&#128274; Lock File';
+      if (inspBtn) {
+        inspBtn.innerHTML = isLocked && lockedKey === selectedKey ? '&#128275; Unlock' : '&#128274; Lock &amp; Scroll';
+        inspBtn.classList.toggle('is-amber', isLocked && lockedKey === selectedKey);
+      }
+      if (!banner) return;
+      if (!isLocked) {
+        banner.classList.remove('is-on');
+        if ($('cbBeaconsHost')) $('cbBeaconsHost').innerHTML = '';
+        lastBeaconSig = '';
+        return;
+      }
+      const node = resolveNode(lockedKey);
+      if (!node || node.isDbNode) { unlockFile(true); return; }
+      const f = node.file;
+      const off = getCardScroll(lockedKey, f.lines);
+      const visEnd = Math.min(f.lines, off + FULL_MAX_VIS);
+      banner.classList.add('is-on');
+      if ($('cbLockBannerText')) {
+        $('cbLockBannerText').textContent = `🔒 LOCKED: ${f.path} • L${off + 1}–${visEnd} (focus L${lockedFocusLine}/${f.lines})`;
+      }
+      if ($('cbLockOpenMonacoBtn')) {
+        $('cbLockOpenMonacoBtn').textContent = `Monaco @ L${lockedFocusLine}`;
+      }
+    }
+
+    function lockFile(key) {
+      const target = key || selectedKey;
+      const node = resolveNode(target);
+      if (!node || node.isDbNode) {
+        toast('Select a source code file card to lock and scroll through.', 'warn');
+        return;
+      }
+      if (mode !== 'codebrowse') setMode('codebrowse');
+      lockedKey = node.key;
+      selectedKey = node.key;
+      const off = getCardScroll(lockedKey, node.file.lines);
+      lockedFocusLine = Math.max(1, Math.min(node.file.lines, off + Math.min(8, Math.floor(node.file.lines / 2)) + 1));
+      const cr = cardRects.find((c) => c.key === lockedKey);
+      if (cr) {
+        targetZoom = 1.42;
+        targetCamX = cr.x + cr.w / 2;
+        targetCamY = cr.y + cr.h / 2 - 20;
+      }
+      updateLockBanner();
+      renderInspector();
+      toast(`Locked onto ${node.file.name} — scroll wheel traces live paths; right-click opens Monaco at line.`);
+    }
+
+    function unlockFile(silent = false) {
+      if (!lockedKey) return;
+      lockedKey = '';
+      updateLockBanner();
+      renderInspector();
+      if (!silent) toast('File unlocked — scroll wheel returns to canvas zoom.');
+    }
+
+    function scrollCardBy(key, deltaLines) {
+      const node = resolveNode(key);
+      if (!node || node.isDbNode) return;
+      const f = node.file;
+      const maxOff = Math.max(0, f.lines - 10);
+      const curOff = getCardScroll(key, f.lines);
+      const nextOff = Math.max(0, Math.min(maxOff, curOff + deltaLines));
+      cardScrollMap.set(key, nextOff);
+      if (key === lockedKey) {
+        if (nextOff === curOff) {
+          // Allow stepping focusLine all the way to line 1 or the very last line even at scroll ends!
+          lockedFocusLine = Math.max(1, Math.min(f.lines, lockedFocusLine + deltaLines));
+        } else {
+          lockedFocusLine = Math.max(nextOff + 1, Math.min(Math.min(f.lines, nextOff + FULL_MAX_VIS), lockedFocusLine + deltaLines));
+        }
+        updateLockBanner();
+        updateActiveFlowsInspector(f, nextOff, Math.min(f.lines, nextOff + FULL_MAX_VIS));
+      }
+    }
+
+    function scrollLockedToLine(lineNum) {
+      if (!lockedKey) return;
+      const node = resolveNode(lockedKey);
+      if (!node || node.isDbNode) return;
+      const f = node.file;
+      const ln = Math.max(1, Math.min(f.lines, lineNum));
+      const maxOff = Math.max(0, f.lines - 10);
+      const nextOff = Math.max(0, Math.min(maxOff, ln - 8));
+      cardScrollMap.set(lockedKey, nextOff);
+      lockedFocusLine = ln;
+      updateLockBanner();
+      updateActiveFlowsInspector(f, nextOff, Math.min(f.lines, nextOff + FULL_MAX_VIS));
+    }
+
+    function setMode(m) {
+      mode = m === 'original' ? 'original' : 'codebrowse';
+      if (mode === 'original' && lockedKey) unlockFile(true);
+      $('cbModeOriginalBtn')?.classList.toggle('active', mode === 'original');
+      $('cbModeBrowseBtn')?.classList.toggle('active', mode === 'codebrowse');
+      if ($('cbWallModeBadge')) $('cbWallModeBadge').textContent = mode === 'original' ? 'Original 3D Orbital' : 'CodeBrowse 3D Wall';
+      if (mode === 'original') { targetZoom = 0.86; }
+      else { fitAll(false); }
     }
 
     function screenToWorld(sx, sy, cw, ch) {
@@ -5362,38 +6159,151 @@
       if (mode === 'original') {
         for (let i = orbNodes.length - 1; i >= 0; i--) {
           const n = orbNodes[i];
-          if (Math.hypot(sx - n.sx, sy - n.sy) <= n.sr + 6) return n.idx;
+          if (Math.hypot(sx - n.sx, sy - n.sy) <= n.sr + 6) return n.key;
         }
-        return -1;
+        return '';
       }
       const w = screenToWorld(sx, sy, cw, ch);
       for (let i = cardRects.length - 1; i >= 0; i--) {
         const c = cardRects[i];
-        if (w.x >= c.x && w.x <= c.x + c.w && w.y >= c.y && w.y <= c.y + c.h) return c.idx;
+        if (w.x >= c.x && w.x <= c.x + c.w && w.y >= c.y && w.y <= c.y + c.h) return c.key;
       }
-      return -1;
+      return '';
+    }
+
+    /* ---- Context Menu (Right-click -> Open in Monaco at exact scrolled line) ---- */
+    function hideContextMenu() {
+      $('cbContextMenu')?.classList.remove('is-open');
+      ctxTarget = null;
+    }
+
+    function openContextMenuAt(clientX, clientY, key, lineNum) {
+      const menu = $('cbContextMenu');
+      const node = resolveNode(key);
+      if (!menu || !node) return;
+      const isDb = node.isDbNode;
+      const varOnLine = (!isDb)
+        ? scanIndex.variables.find((v) => v.file === node.file.path && v.line === lineNum)
+        : null;
+      ctxTarget = { key, file: node.file, dbNode: node.dbNode, line: lineNum, varId: varOnLine ? varOnLine.id : '' };
+
+      if ($('cbCtxHead')) {
+        $('cbCtxHead').textContent = isDb
+          ? `DB: ${node.dbNode.tableName} (${node.dbNode.rows.length} demo rows)`
+          : `${node.file.path} : L${lineNum}`;
+      }
+      const openBtn = $('cbCtxOpenMonaco');
+      const lockBtn = $('cbCtxToggleLock');
+      const pinBtn = $('cbCtxPin3d');
+      const flipBtn = $('cbCtxFlipVar');
+      const dbBtn = $('cbCtxQueryDb');
+
+      if (isDb) {
+        if (openBtn) openBtn.innerHTML = `<span>&#9998; Open Schema in Monaco (L${node.dbNode.schemaLine})</span><span class="mono" style="font-size:10px;">Wall 2</span>`;
+        if (lockBtn) lockBtn.style.display = 'none';
+        if (pinBtn) pinBtn.style.display = 'none';
+        if (flipBtn) flipBtn.style.display = 'none';
+        if (dbBtn) { dbBtn.style.display = 'flex'; dbBtn.innerHTML = `<span>&#128451; SELECT * FROM ${escapeHtml(node.dbNode.tableName)}</span><span class="mono" style="font-size:10px;">Wall 4</span>`; }
+      } else {
+        if (openBtn) openBtn.innerHTML = `<span>&#9998; Open in Monaco at Line ${lineNum}</span><span class="mono" style="font-size:10px;">Wall 2</span>`;
+        if (lockBtn) {
+          lockBtn.style.display = 'flex';
+          lockBtn.innerHTML = lockedKey === key
+            ? '<span>&#128275; Unlock File Scroll</span><span class="mono" style="font-size:10px;">Esc</span>'
+            : '<span>&#128274; Lock File for Scroll Trace</span><span class="mono" style="font-size:10px;">L</span>';
+        }
+        if (pinBtn) pinBtn.style.display = 'flex';
+        if (flipBtn) {
+          flipBtn.style.display = varOnLine ? 'flex' : 'none';
+          if (varOnLine) flipBtn.innerHTML = `<span>&#8644; Flip ${escapeHtml(varOnLine.name)} (L${lineNum})</span><span class="mono" style="font-size:10px;">Var</span>`;
+        }
+        if (dbBtn) dbBtn.style.display = 'none';
+      }
+
+      menu.classList.add('is-open');
+      const mw = menu.offsetWidth || 245;
+      const mh = menu.offsetHeight || 150;
+      const left = Math.max(8, Math.min(window.innerWidth - mw - 8, clientX));
+      const top = Math.max(8, Math.min(window.innerHeight - mh - 8, clientY));
+      menu.style.left = `${left}px`;
+      menu.style.top = `${top}px`;
+    }
+
+    function openDbTableInWall4(tableName) {
+      if ($('dbSandboxSql')) $('dbSandboxSql').value = `SELECT * FROM ${tableName};`;
+      flipToWall('db');
+      setTimeout(() => {
+        runOfflineSqlSandbox();
+        $('dbSandboxOut')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }, 180);
+      toast(`Querying Demo DB table: ${tableName}`);
+    }
+
+    function updateActiveFlowsInspector(file, scrollOff, visEnd) {
+      const host = $('cbActiveFlowsList');
+      const head = $('cbActiveFlowsHeading');
+      if (!host || !head) return;
+      if (!file) { head.textContent = 'Active Scrolled Flows (0)'; host.innerHTML = ''; return; }
+      const all = (scanIndex.lineFlows && scanIndex.lineFlows.get(file.path)) || [];
+      const active = lockedKey === `file:${file.id}`
+        ? all.filter((fl) => fl.line >= scrollOff + 1 && fl.line <= visEnd)
+        : all;
+      const sig = `${file.path}:${lockedKey}:${lockedFocusLine}:${scrollOff}:${active.length}`;
+      if (sig === lastActiveFlowSig) return;
+      lastActiveFlowSig = sig;
+
+      head.textContent = lockedKey === `file:${file.id}`
+        ? `Scrolled Window Flows L${scrollOff + 1}–${visEnd} (${active.length})`
+        : `All Line Calls & Data Flows (${active.length})`;
+
+      const catTag = { call: 'CALL', internal_call: 'LOCAL', import: 'IMP', data_read: 'READ', data_write: 'WRITE' };
+      host.innerHTML = active.map((fl) => {
+        const isHot = lockedKey === `file:${file.id}` && Math.abs(fl.line - lockedFocusLine) <= 3;
+        const bg = isHot ? 'rgba(255,255,255,0.09)' : 'rgba(7,13,24,0.9)';
+        return `<button type="button" class="cb-flow-chip" style="border-left-color:${fl.color};background:${bg};" data-fl-target="${escapeHtml(fl.targetKey)}" data-fl-line="${fl.targetLine}" data-src-line="${fl.line}">` +
+          `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><strong style="color:${fl.color};">[${catTag[fl.category] || 'FLOW'}]</strong> L${fl.line} ${escapeHtml(fl.label)}</span>` +
+          `<span style="color:#7f96b2;flex:0 0 auto;">&rarr;L${fl.targetLine}</span></button>`;
+      }).join('') || '<div style="color:#627892;font-size:10.5px;">Scroll through code lines to trace calls &amp; DB flows.</div>';
+
+      host.querySelectorAll('[data-fl-target]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const tk = b.dataset.flTarget;
+          const tl = parseInt(b.dataset.flLine, 10) || 1;
+          if (tk === lockedKey) {
+            scrollLockedToLine(tl);
+          } else {
+            cardScrollMap.set(tk, Math.max(0, tl - 4));
+            if (lockedKey) unlockFile(true);
+            zoomToKey(tk, true);
+          }
+        });
+      });
     }
 
     function renderKpisAndBars() {
       const totalParts = scanIndex.files.reduce((acc, f) => acc + f.parts.length, 0);
+      const totalPaths = scanIndex.edges.length + (scanIndex.dbEdges ? scanIndex.dbEdges.length : 0);
       if ($('cbActiveDirPill')) $('cbActiveDirPill').textContent = `Dir: ${getActiveWorkingDir()}`;
       if ($('cbScanTimePill')) $('cbScanTimePill').textContent = `Scan: ${scanIndex.scanMs} ms • ${totalParts} parts`;
       if ($('cbKpiFiles')) $('cbKpiFiles').textContent = String(scanIndex.files.length);
       if ($('cbKpiLoc')) $('cbKpiLoc').textContent = scanIndex.totalLines.toLocaleString();
       if ($('cbKpiParts')) $('cbKpiParts').textContent = String(totalParts);
-      if ($('cbKpiPaths')) $('cbKpiPaths').textContent = String(scanIndex.edges.length);
+      if ($('cbKpiPaths')) $('cbKpiPaths').textContent = String(totalPaths);
       if ($('cbKpiSec')) $('cbKpiSec').textContent = `${scanIndex.secPassed}/${scanIndex.secTotal}`;
       if ($('cbKpiRisk')) {
         $('cbKpiRisk').textContent = String(scanIndex.highRiskCount);
         $('cbKpiRisk').className = 'cb-kpi-val ' + (scanIndex.highRiskCount > 0 ? 'is-warn' : 'is-green');
       }
 
-      // Layer filter chips on canvas top-left
       const chipsHost = $('cbLayerChips');
       if (chipsHost) {
-        chipsHost.innerHTML = scanIndex.layers.map((l) => {
+        const layersPlusDb = scanIndex.layers.slice();
+        if (showDemoDb && (scanIndex.dbTableNodes || []).length > 0) {
+          layersPlusDb.push({ id: 'demo-db', label: 'Live Demo Database', color: '#f59e0b', files: scanIndex.dbTableNodes });
+        }
+        chipsHost.innerHTML = layersPlusDb.map((l) => {
           const off = hiddenLayers.has(l.id) ? ' is-off' : '';
-          return `<button type="button" class="cb-layer-chip${off}" data-cb-layer="${escapeHtml(l.id)}" title="Toggle ${escapeHtml(l.label)} layer">` +
+          return `<button type="button" class="cb-layer-chip${off}" data-cb-layer="${escapeHtml(l.id)}" title="Toggle ${escapeHtml(l.label)}">` +
             `<span class="cb-layer-dot" style="background:${l.color}"></span>${escapeHtml(l.id)} (${l.files.length})</button>`;
         }).join('');
         chipsHost.querySelectorAll('[data-cb-layer]').forEach((b) => {
@@ -5406,16 +6316,20 @@
         });
       }
 
-      // Jump dropdown
       const jSel = $('cbJumpFileSelect');
       if (jSel) {
-        jSel.innerHTML = scanIndex.files.map((f) =>
-          `<option value="${f.id}">${escapeHtml(f.path)} [${f.lines}L · ${f.fnCount} fn]</option>`
+        const fileOpts = scanIndex.files.map((f) =>
+          `<option value="file:${f.id}">${escapeHtml(f.path)} [${f.lines}L · ${f.fnCount} fn]</option>`
         ).join('');
-        if (selectedFileIdx >= 0 && selectedFileIdx < scanIndex.files.length) jSel.value = String(selectedFileIdx);
+        const dbOpts = (scanIndex.dbTableNodes || []).length
+          ? `<optgroup label="Live Demo Database">${scanIndex.dbTableNodes.map((d) =>
+              `<option value="${escapeHtml(d.id)}">DB: ${escapeHtml(d.tableName)} [${d.rows.length} rows · ${d.columns.length} cols]</option>`
+            ).join('')}</optgroup>`
+          : '';
+        jSel.innerHTML = fileOpts + dbOpts;
+        if (selectedKey) jSel.value = selectedKey;
       }
 
-      // Bottom horizontal bars: Architectural Layers
       const totalLoc = Math.max(1, scanIndex.totalLines);
       if ($('cbLayersBars')) {
         $('cbLayersBars').innerHTML = scanIndex.layers.map((l) => {
@@ -5426,7 +6340,6 @@
             `<span class="cb-bar-stat">${pct}% &bull; ${l.loc}L</span></div>`;
         }).join('');
       }
-      // Bottom horizontal bars: Languages by LOC
       if ($('cbLangsBars')) {
         const sortedLangs = Object.entries(scanIndex.langLoc || {}).sort((a, b) => b[1] - a[1]);
         $('cbLangsBars').innerHTML = sortedLangs.map(([lang, loc]) => {
@@ -5437,26 +6350,87 @@
             `<span class="cb-bar-stat">${pct}% &bull; ${loc}L</span></div>`;
         }).join('');
       }
+      updateDemoDbBadge();
     }
 
     function renderInspector() {
-      const f = scanIndex.files[selectedFileIdx];
+      const node = resolveNode(selectedKey);
       const flipVarBtn = $('cbFlipSelectedVarBtn');
-      if (!f) {
-        if ($('cbInspTitle')) $('cbInspTitle').textContent = 'No file selected';
-        if ($('cbInspPath')) $('cbInspPath').textContent = 'Click any card on the CodeBrowse 3D wall';
+      const queryDbBtn = $('cbQueryDbBtn');
+      lastActiveFlowSig = '';
+      updateLockBanner();
+
+      if (!node) {
+        if ($('cbInspTitle')) $('cbInspTitle').textContent = 'No card selected';
+        if ($('cbInspPath')) $('cbInspPath').textContent = 'Click any file or Demo DB card';
         if ($('cbInspMeta')) $('cbInspMeta').textContent = '—';
         if ($('cbFnList')) $('cbFnList').innerHTML = '';
+        if ($('cbActiveFlowsList')) $('cbActiveFlowsList').innerHTML = '';
         if ($('cbOutList')) $('cbOutList').innerHTML = '';
         if ($('cbInList')) $('cbInList').innerHTML = '';
         if (flipVarBtn) flipVarBtn.style.display = 'none';
+        if (queryDbBtn) queryDbBtn.style.display = 'none';
         return;
       }
-      if ($('cbJumpFileSelect')) $('cbJumpFileSelect').value = String(f.id);
-      if ($('cbInspLayerPill')) {
-        $('cbInspLayerPill').textContent = f.layer;
-        $('cbInspLayerPill').style.borderColor = f.layerColor;
+
+      if ($('cbJumpFileSelect')) $('cbJumpFileSelect').value = node.key;
+
+      // LIVE DEMO DATABASE NODE INSPECTOR
+      if (node.isDbNode) {
+        const dn = node.dbNode;
+        if ($('cbInspLayerPill')) { $('cbInspLayerPill').textContent = 'demo-db'; $('cbInspLayerPill').style.borderColor = '#f59e0b'; }
+        if ($('cbInspTitle')) $('cbInspTitle').textContent = `🗄 ${dn.tableName}`;
+        if ($('cbInspPath')) $('cbInspPath').textContent = `demo_db://${dn.tableName} (from ${dn.schemaFile}:L${dn.schemaLine})`;
+        if ($('cbInspMeta')) $('cbInspMeta').textContent = `DEMO TABLE · ${dn.columns.length} cols · ${dn.rows.length} synthetic rows`;
+        if (flipVarBtn) flipVarBtn.style.display = 'none';
+        if (queryDbBtn) queryDbBtn.style.display = 'inline-flex';
+        if ($('cbFnHeading')) $('cbFnHeading').textContent = `Columns (${dn.columns.length})`;
+        if ($('cbFnList')) {
+          $('cbFnList').innerHTML = dn.columns.map((c, idx) =>
+            `<div class="cb-fn-row" style="cursor:default;"><span>${idx}. <span class="${c.pqc ? 'tag-cls' : 'tag-tbl'}">[col]</span> ${escapeHtml(c.name)}${c.pqc ? ` <span class="pill is-purple" style="font-size:8.5px;padding:0 4px;">${escapeHtml(c.pqc)}</span>` : ''}</span>` +
+            `<span class="cb-fn-lines">${escapeHtml(c.type)}</span></div>`
+          ).join('');
+        }
+        if ($('cbActiveFlowsHeading')) $('cbActiveFlowsHeading').textContent = `Sample Demo Rows (${dn.rows.length})`;
+        if ($('cbActiveFlowsList')) {
+          $('cbActiveFlowsList').innerHTML = dn.rows.slice(0, 4).map((r) => {
+            const pair = Object.entries(r).slice(0, 3).map(([k, v]) => `${k}=${v}`).join(' · ');
+            return `<div class="cb-conn-btn" style="cursor:default;color:#ffe2be;">${escapeHtml(pair)}</div>`;
+          }).join('');
+        }
+        const readersWriters = (scanIndex.dbEdges || []).filter((e) => e.toDb === dn.tableName);
+        if ($('cbOutHeading')) $('cbOutHeading').textContent = 'Schema Source (1)';
+        if ($('cbOutList')) {
+          const sf = scanIndex.files.find((f) => f.path === dn.schemaFile);
+          $('cbOutList').innerHTML = sf
+            ? `<button type="button" class="cb-conn-btn" data-jump-key="file:${sf.id}">&rarr; [ddl] ${escapeHtml(sf.name)} : L${dn.schemaLine}</button>`
+            : '';
+          $('cbOutList').querySelectorAll('[data-jump-key]').forEach((b) => b.addEventListener('click', () => zoomToKey(b.dataset.jumpKey, true)));
+        }
+        if ($('cbInHeading')) $('cbInHeading').textContent = `Incoming Readers & Writers (${readersWriters.length})`;
+        if ($('cbInList')) {
+          $('cbInList').innerHTML = readersWriters.map((e) => {
+            const sf = scanIndex.files[e.from];
+            const col = e.category === 'data_write' ? '#ff6b9d' : '#ffb86c';
+            return `<button type="button" class="cb-flow-chip" style="border-left-color:${col};" data-jump-key="file:${sf.id}" data-jump-ln="${e.line}">` +
+              `<span><strong style="color:${col};">${escapeHtml(e.op)}</strong> ${escapeHtml(sf.name)}</span>` +
+              `<span style="color:#7f96b2;">L${e.line} &rarr;</span></button>`;
+          }).join('') || '<div style="color:#627892;font-size:10.5px;">No queries touching this table yet.</div>';
+          $('cbInList').querySelectorAll('[data-jump-key]').forEach((b) => {
+            b.addEventListener('click', () => {
+              const ln = parseInt(b.dataset.jumpLn, 10) || 1;
+              lockFile(b.dataset.jumpKey);
+              scrollLockedToLine(ln);
+            });
+          });
+        }
+        return;
       }
+
+      // SOURCE FILE CARD INSPECTOR
+      const f = node.file;
+      if (queryDbBtn) queryDbBtn.style.display = 'none';
+      if ($('cbInspLayerPill')) { $('cbInspLayerPill').textContent = f.layer; $('cbInspLayerPill').style.borderColor = f.layerColor; }
       if ($('cbInspTitle')) $('cbInspTitle').textContent = f.name + (f.dirty ? ' ●' : '');
       if ($('cbInspPath')) $('cbInspPath').textContent = f.path;
       const kb = (f.bytes / 1024).toFixed(1);
@@ -5476,7 +6450,7 @@
           return `<button type="button" class="cb-fn-row${act}" data-part-idx="${origIdx}">` +
             `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${idx}. <span class="${tagCls}">${tagTxt}</span> ${escapeHtml(p.name)}</span>` +
             `<span class="cb-fn-lines">${rng} &rarr;</span></button>`;
-        }).join('') || '<div style="color:#6d839e;font-size:11px;padding:4px;">No functions or variables extracted in this file.</div>';
+        }).join('') || '<div style="color:#6d839e;font-size:11px;padding:4px;">No functions or variables extracted.</div>';
 
         fnList.querySelectorAll('[data-part-idx]').forEach((b) => {
           b.addEventListener('click', () => {
@@ -5484,31 +6458,45 @@
             selectedPartIdx = pi;
             const part = f.parts[pi];
             if (part) {
-              cardScrollMap.set(f.path, Math.max(0, part.start - 4));
-              zoomToCard(f.id, true);
+              if (lockedKey === node.key) scrollLockedToLine(part.start);
+              else {
+                cardScrollMap.set(node.key, Math.max(0, part.start - 4));
+                zoomToKey(node.key, true);
+              }
             }
           });
         });
       }
 
       const activePart = selectedPartIdx >= 0 ? f.parts[selectedPartIdx] : null;
-      if (flipVarBtn) {
-        flipVarBtn.style.display = (activePart && activePart.varId) ? 'inline-flex' : 'none';
-      }
+      if (flipVarBtn) flipVarBtn.style.display = (activePart && activePart.varId) ? 'inline-flex' : 'none';
+
+      const off = getCardScroll(node.key, f.lines);
+      updateActiveFlowsInspector(f, off, Math.min(f.lines, off + FULL_MAX_VIS));
 
       const outgoing = scanIndex.edges.filter((e) => e.from === f.id);
+      const outDb = (scanIndex.dbEdges || []).filter((e) => e.from === f.id);
       const incoming = scanIndex.edges.filter((e) => e.to === f.id);
-      if ($('cbOutHeading')) $('cbOutHeading').textContent = `Outgoing Connections (${outgoing.length})`;
+      if ($('cbOutHeading')) $('cbOutHeading').textContent = `Outgoing Connections (${outgoing.length + outDb.length})`;
       if ($('cbInHeading')) $('cbInHeading').textContent = `Incoming Callers (${incoming.length})`;
 
       const outList = $('cbOutList');
       if (outList) {
-        outList.innerHTML = outgoing.map((e) => {
+        const fileBtns = outgoing.map((e) => {
           const tf = scanIndex.files[e.to];
-          return `<button type="button" class="cb-conn-btn" data-jump-idx="${e.to}" title="${escapeHtml(tf.path)}">&rarr; [${escapeHtml(e.kind)}] ${escapeHtml(tf.name)} :: ${escapeHtml(e.label)}</button>`;
-        }).join('') || '<div style="color:#627892;font-size:10.5px;">No outgoing dependencies detected.</div>';
-        outList.querySelectorAll('[data-jump-idx]').forEach((b) => {
-          b.addEventListener('click', () => { selectedPartIdx = -1; zoomToCard(parseInt(b.dataset.jumpIdx, 10), false); });
+          return `<button type="button" class="cb-conn-btn" data-jump-key="file:${e.to}" title="${escapeHtml(tf.path)}">&rarr; [${escapeHtml(e.kind)}] ${escapeHtml(tf.name)} :: ${escapeHtml(e.label)}</button>`;
+        });
+        const dbBtns = outDb.map((e) => {
+          const col = e.category === 'data_write' ? '#ff6b9d' : '#ffb86c';
+          return `<button type="button" class="cb-conn-btn" style="border-left:3px solid ${col};" data-jump-key="db:${escapeHtml(e.toDb)}">&rarr; [${escapeHtml(e.op)}] DB: ${escapeHtml(e.toDb)} (L${e.line})</button>`;
+        });
+        outList.innerHTML = [...dbBtns, ...fileBtns].join('') || '<div style="color:#627892;font-size:10.5px;">No outgoing dependencies detected.</div>';
+        outList.querySelectorAll('[data-jump-key]').forEach((b) => {
+          b.addEventListener('click', () => {
+            selectedPartIdx = -1;
+            if (lockedKey) unlockFile(true);
+            zoomToKey(b.dataset.jumpKey, false);
+          });
         });
       }
 
@@ -5517,16 +6505,29 @@
         inList.innerHTML = incoming.map((e) => {
           const sf = scanIndex.files[e.from];
           const fromSym = (e.fromPart >= 0 && sf.parts[e.fromPart]) ? ` :: ${sf.parts[e.fromPart].name}` : '';
-          return `<button type="button" class="cb-conn-btn" data-jump-idx="${e.from}" title="${escapeHtml(sf.path)}">&larr; [${escapeHtml(e.kind)}] ${escapeHtml(sf.name)}${escapeHtml(fromSym)}</button>`;
+          return `<button type="button" class="cb-conn-btn" data-jump-key="file:${e.from}" title="${escapeHtml(sf.path)}">&larr; [${escapeHtml(e.kind)}] ${escapeHtml(sf.name)}${escapeHtml(fromSym)}</button>`;
         }).join('') || '<div style="color:#627892;font-size:10.5px;">Entry point / 0 incoming callers.</div>';
-        inList.querySelectorAll('[data-jump-idx]').forEach((b) => {
-          b.addEventListener('click', () => { selectedPartIdx = -1; zoomToCard(parseInt(b.dataset.jumpIdx, 10), false); });
+        inList.querySelectorAll('[data-jump-key]').forEach((b) => {
+          b.addEventListener('click', () => {
+            selectedPartIdx = -1;
+            if (lockedKey) unlockFile(true);
+            zoomToKey(b.dataset.jumpKey, false);
+          });
         });
       }
     }
 
+    function drawDiamond(ctx, x, y, r) {
+      ctx.beginPath();
+      ctx.moveTo(x, y - r);
+      ctx.lineTo(x + r, y);
+      ctx.lineTo(x, y + r);
+      ctx.lineTo(x - r, y);
+      ctx.closePath();
+      ctx.fill();
+    }
+
     function drawCodeBrowse(ctx, cw, ch) {
-      // Subtle cyber blueprint grid
       ctx.fillStyle = '#050a14';
       ctx.fillRect(0, 0, cw, ch);
       const step = Math.max(18, 44 * zoom);
@@ -5539,9 +6540,54 @@
       for (let y = oy; y < ch; y += step) { ctx.moveTo(0, y); ctx.lineTo(cw, y); }
       ctx.stroke();
 
+      const fullTextLod = zoom >= 1.2 || !!lockedKey;
+      if ($('cbLodBadge')) {
+        $('cbLodBadge').textContent = lockedKey
+          ? 'LOD: Locked Scroll Trace'
+          : (fullTextLod ? 'LOD: Full Source Code' : 'LOD: Highlights Preview');
+      }
+
+      // Compute active scrolled endpoints & target line highlights for the selected/locked card
+      const rectByKey = new Map(cardRects.map((c) => [c.key, c]));
+      const endpointHighlights = new Map(); // targetKey -> { color, targetLine, label, hotness }
+      let activeScrolledFlows = [];
+
+      const activeNode = resolveNode(lockedKey || selectedKey);
+      if (activeNode && !activeNode.isDbNode) {
+        const af = activeNode.file;
+        const flows = (scanIndex.lineFlows && scanIndex.lineFlows.get(af.path)) || [];
+        const off = getCardScroll(activeNode.key, af.lines);
+        const visS = off + 1;
+        const visE = Math.min(af.lines, off + (fullTextLod ? FULL_MAX_VIS : MINI_MAX_VIS));
+        if (lockedKey) {
+          activeScrolledFlows = flows.filter((fl) => fl.line >= visS && fl.line <= visE);
+          for (const fl of activeScrolledFlows) {
+            if (fl.targetKey === activeNode.key) continue;
+            const dist = Math.abs(fl.line - lockedFocusLine);
+            const hotness = dist <= 2 ? 1.0 : dist <= 6 ? 0.72 : 0.42;
+            const prev = endpointHighlights.get(fl.targetKey);
+            if (!prev || hotness > prev.hotness) {
+              endpointHighlights.set(fl.targetKey, { color: fl.color, targetLine: fl.targetLine, label: fl.label, hotness, category: fl.category });
+              // Auto-scroll target file card so destination endpoint line is visible!
+              if (fl.targetKey.startsWith('file:')) {
+                const tn = resolveNode(fl.targetKey);
+                if (tn && tn.file) cardScrollMap.set(fl.targetKey, Math.max(0, Math.min(Math.max(0, tn.file.lines - 10), fl.targetLine - 5)));
+              }
+            }
+          }
+        } else {
+          activeScrolledFlows = flows;
+          for (const fl of flows) {
+            if (fl.targetKey === activeNode.key) continue;
+            if (!endpointHighlights.has(fl.targetKey)) {
+              endpointHighlights.set(fl.targetKey, { color: fl.color, targetLine: fl.targetLine, label: fl.label, hotness: 0.65, category: fl.category });
+            }
+          }
+        }
+      }
+
       ctx.save();
       ctx.translate(cw / 2, ch / 2);
-      // Optional 3D wall tilt skew/perspective approximation
       const tx = tiltMode ? (tiltX || -0.14) : tiltX;
       const ty = tiltMode ? (tiltY || 0.1) : tiltY;
       if (Math.abs(tx) > 0.002 || Math.abs(ty) > 0.002) {
@@ -5551,147 +6597,318 @@
       ctx.translate(-camX, -camY);
 
       const q = searchQuery.trim().toLowerCase();
-      const fullTextLod = zoom >= 1.28;
-      if ($('cbLodBadge')) $('cbLodBadge').textContent = fullTextLod ? 'LOD: Full Source Code' : 'LOD: Highlights Preview';
 
-      // Draw Architectural Layer Band Containers
+      // 1. Draw Architectural Layer Band Containers (including LIVE DEMO DATABASE tier!)
       for (const b of bandRects) {
-        ctx.fillStyle = 'rgba(10, 18, 32, 0.56)';
-        ctx.strokeStyle = 'rgba(108, 196, 255, 0.16)';
-        ctx.lineWidth = 1.2 / zoom;
+        const isDbBand = !!b.layer.isDbLayer;
+        ctx.fillStyle = isDbBand ? 'rgba(34, 23, 7, 0.56)' : 'rgba(10, 18, 32, 0.56)';
+        ctx.strokeStyle = isDbBand ? 'rgba(245, 158, 11, 0.36)' : 'rgba(108, 196, 255, 0.16)';
+        ctx.lineWidth = (isDbBand ? 1.5 : 1.2) / zoom;
         ctx.beginPath();
         ctx.roundRect ? ctx.roundRect(b.x, b.y, b.w, b.h, 12) : ctx.rect(b.x, b.y, b.w, b.h);
         ctx.fill();
         ctx.stroke();
 
-        // Layer dot & heading (e.g. ● CONFIG & CRYPTO LAYER • 2 FILES • 35 LOC)
         ctx.fillStyle = b.layer.color;
         ctx.beginPath();
         ctx.arc(b.x + 16, b.y + 18, 4.2, 0, Math.PI * 2);
         ctx.fill();
         ctx.font = 'bold 11px Consolas, monospace';
-        ctx.fillStyle = b.layer.color;
-        ctx.fillText(`${b.layer.label.toUpperCase()}  •  ${b.count} FILE${b.count === 1 ? '' : 'S'}  •  ${b.layer.loc} LOC`, b.x + 28, b.y + 22, Math.max(80, b.w - 38));
+        const suffix = isDbBand
+          ? `${b.count} TABLE${b.count === 1 ? '' : 'S'}  •  ${b.layer.loc} DEMO ROWS`
+          : `${b.count} FILE${b.count === 1 ? '' : 'S'}  •  ${b.layer.loc} LOC`;
+        ctx.fillText(`${b.layer.label.toUpperCase()}  •  ${suffix}`, b.x + 28, b.y + 22, Math.max(80, b.w - 38));
       }
 
-      const rectByIdx = new Map(cardRects.map((c) => [c.idx, c]));
       const connectedSet = new Set();
-      if (selectedFileIdx >= 0) {
-        connectedSet.add(selectedFileIdx);
-        for (const e of scanIndex.edges) {
-          if (e.from === selectedFileIdx) connectedSet.add(e.to);
-          if (e.to === selectedFileIdx) connectedSet.add(e.from);
+      if (selectedKey) {
+        connectedSet.add(selectedKey);
+        for (const tk of endpointHighlights.keys()) connectedSet.add(tk);
+        if (selectedKey.startsWith('file:')) {
+          const sIdx = parseInt(selectedKey.slice(5), 10);
+          for (const e of scanIndex.edges) {
+            if (e.from === sIdx) connectedSet.add(`file:${e.to}`);
+            if (e.to === sIdx) connectedSet.add(`file:${e.from}`);
+          }
+          for (const de of (scanIndex.dbEdges || [])) {
+            if (de.from === sIdx) connectedSet.add(`db:${de.toDb}`);
+          }
+        } else if (selectedKey.startsWith('db:')) {
+          const tn = selectedKey.slice(3);
+          for (const de of (scanIndex.dbEdges || [])) {
+            if (de.toDb === tn) connectedSet.add(`file:${de.from}`);
+          }
         }
       }
 
-      // Background dim web lines between cards
-      if (showDataPaths) {
+      // 2. Dim background web edges
+      if (showDataPaths && !lockedKey) {
         for (const e of scanIndex.edges) {
-          const a = rectByIdx.get(e.from), b = rectByIdx.get(e.to);
+          const ak = `file:${e.from}`, bk = `file:${e.to}`;
+          if (ak === selectedKey || bk === selectedKey) continue;
+          const a = rectByKey.get(ak), b = rectByKey.get(bk);
           if (!a || !b) continue;
-          const isHot = selectedFileIdx === e.from || selectedFileIdx === e.to;
-          if (isHot) continue; // draw hot paths crisp ON TOP of cards!
-          const ax = a.x + a.w, ay = a.y + 42 + ((e.fromPart >= 0 ? e.fromPart : 1) * 14) % (a.h - 56);
-          const bx = b.x, by = b.y + 42 + ((e.toPart >= 0 ? e.toPart : 1) * 14) % (b.h - 56);
-          ctx.strokeStyle = 'rgba(56, 189, 248, 0.14)';
-          ctx.lineWidth = 1.1;
-          ctx.beginPath();
+          const ax = a.x + a.w, ay = a.y + 52;
+          const bx = b.x, by = b.y + 52;
           const cx = (ax + bx) / 2;
-          ctx.moveTo(ax, ay);
-          ctx.bezierCurveTo(cx, ay, cx, by, bx, by);
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.12)';
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(ax, ay); ctx.bezierCurveTo(cx, ay, cx, by, bx, by); ctx.stroke();
+        }
+        for (const de of (scanIndex.dbEdges || [])) {
+          const ak = `file:${de.from}`, bk = `db:${de.toDb}`;
+          if (ak === selectedKey || bk === selectedKey) continue;
+          const a = rectByKey.get(ak), b = rectByKey.get(bk);
+          if (!a || !b) continue;
+          ctx.strokeStyle = de.category === 'data_write' ? 'rgba(255, 107, 157, 0.14)' : 'rgba(255, 184, 108, 0.14)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(a.x + a.w / 2, a.y + a.h);
+          ctx.bezierCurveTo(a.x + a.w / 2, (a.y + a.h + b.y) / 2, b.x + b.w / 2, (a.y + a.h + b.y) / 2, b.x + b.w / 2, b.y);
           ctx.stroke();
         }
       }
 
-      // Draw Vertical Live-Code Cards
+      // 3. Draw Vertical File Cards + Live Demo DB Table Cards
       for (const c of cardRects) {
-        const f = c.file;
-        const isSel = f.id === selectedFileIdx;
-        const isHov = f.id === hoveredFileIdx;
-        const matchesQ = !q || f.path.toLowerCase().includes(q) || f.parts.some((p) => p.name.toLowerCase().includes(q));
-        const dimmed = (q && !matchesQ) || (selectedFileIdx >= 0 && !connectedSet.has(f.id) && !isHov);
+        const isSel = c.key === selectedKey;
+        const isLocked = c.key === lockedKey;
+        const isHov = c.key === hoveredKey;
+        const ep = endpointHighlights.get(c.key);
+        const matchesQ = !q || (c.isDbNode
+          ? c.dbNode.tableName.toLowerCase().includes(q)
+          : (c.file.path.toLowerCase().includes(q) || c.file.parts.some((p) => p.name.toLowerCase().includes(q))));
+        const dimmed = (q && !matchesQ) || (selectedKey && !connectedSet.has(c.key) && !isHov && !ep);
 
         ctx.save();
-        if (dimmed) ctx.globalAlpha = 0.34;
+        if (dimmed) ctx.globalAlpha = lockedKey ? 0.24 : 0.34;
 
-        // Card outer drop glow when selected/hovered
-        if (isSel || isHov) {
-          ctx.shadowColor = isSel ? '#6cc4ff' : f.layerColor;
-          ctx.shadowBlur = isSel ? 22 : 12;
+        // Pulsing neon halo for active scroll endpoints!
+        if (ep) {
+          const pulse = 0.65 + 0.35 * Math.sin(pulseT * 5.2);
+          ctx.shadowColor = ep.color;
+          ctx.shadowBlur = 14 + pulse * 14 * ep.hotness;
+          ctx.strokeStyle = ep.color;
+          ctx.lineWidth = 2.4 + ep.hotness * 1.1;
+        } else if (isLocked) {
+          ctx.shadowColor = '#48DA9B';
+          ctx.shadowBlur = 26;
+          ctx.strokeStyle = '#7ef2be';
+          ctx.lineWidth = 2.8;
+        } else if (isSel || isHov) {
+          ctx.shadowColor = isSel ? '#6cc4ff' : (c.isDbNode ? '#f59e0b' : c.file.layerColor);
+          ctx.shadowBlur = isSel ? 20 : 12;
+          ctx.strokeStyle = isSel ? '#d8f4ff' : '#6cc4ff';
+          ctx.lineWidth = isSel ? 2.2 : 1.25;
+        } else {
+          ctx.strokeStyle = c.isDbNode ? 'rgba(245, 158, 11, 0.62)' : c.file.layerColor;
+          ctx.lineWidth = 1.15;
         }
-        ctx.fillStyle = isSel ? '#0b1829' : '#08111e';
-        ctx.strokeStyle = isSel ? '#d8f4ff' : isHov ? '#6cc4ff' : f.layerColor;
-        ctx.lineWidth = isSel ? 2.4 : 1.15;
+
+        ctx.fillStyle = c.isDbNode
+          ? (isSel || ep ? '#1c1507' : '#120d05')
+          : (isLocked ? '#07171a' : isSel ? '#0b1829' : '#08111e');
         ctx.beginPath();
-        ctx.roundRect ? ctx.roundRect(c.x, c.y, c.w, c.h, 7) : ctx.rect(c.x, c.y, c.w, c.h);
+        ctx.roundRect ? ctx.roundRect(c.x, c.y, c.w, c.h, 8) : ctx.rect(c.x, c.y, c.w, c.h);
         ctx.fill();
         ctx.stroke();
         ctx.shadowBlur = 0;
 
-        // Top file title header inside card
-        ctx.fillStyle = isSel ? 'rgba(56, 189, 248, 0.22)' : 'rgba(18, 32, 52, 0.88)';
+        if (c.isDbNode) {
+          // ---- LIVE DEMO DATABASE TABLE CARD ----
+          const dn = c.dbNode;
+          ctx.fillStyle = ep ? 'rgba(245, 158, 11, 0.28)' : 'rgba(62, 42, 10, 0.68)';
+          ctx.fillRect(c.x + 1, c.y + 1, c.w - 2, 28);
+          ctx.fillStyle = ep ? ep.color : '#f59e0b';
+          ctx.fillRect(c.x + 1, c.y + 28, c.w - 2, 1.6);
+
+          // Tiny cylinder DB icon
+          ctx.strokeStyle = '#ffe0a3'; ctx.lineWidth = 1.1;
+          ctx.beginPath(); ctx.ellipse(c.x + 13, c.y + 11, 5.5, 2.3, 0, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(c.x + 7.5, c.y + 11); ctx.lineTo(c.x + 7.5, c.y + 19);
+          ctx.ellipse(c.x + 13, c.y + 19, 5.5, 2.3, 0, Math.PI, 0, true);
+          ctx.lineTo(c.x + 18.5, c.y + 11); ctx.stroke();
+
+          ctx.font = 'bold 9.8px Consolas, monospace';
+          ctx.fillStyle = '#fff3d6';
+          ctx.fillText(dn.tableName.slice(0, 21), c.x + 24, c.y + 14);
+          ctx.font = '7.5px Consolas, monospace';
+          ctx.fillStyle = '#f5c97b';
+          ctx.fillText(`DEMO DB · ${dn.rows.length} rows · ${dn.columns.length} cols`, c.x + 24, c.y + 23);
+
+          ctx.beginPath(); ctx.rect(c.x + 4, c.y + 31, c.w - 8, c.h - 35); ctx.clip();
+          let ry = c.y + 42;
+          dn.columns.slice(0, 9).forEach((col, ci) => {
+            const isTargetCol = ep && ep.targetLine === ci + 1;
+            if (isTargetCol) {
+              ctx.fillStyle = ep.category === 'data_write' ? 'rgba(255,107,157,0.28)' : 'rgba(255,184,108,0.28)';
+              ctx.fillRect(c.x + 5, ry - 8.5, c.w - 10, 11.5);
+              ctx.fillStyle = ep.color;
+              ctx.fillRect(c.x + 5, ry - 8.5, 3, 11.5);
+            }
+            ctx.font = '7px Consolas, monospace';
+            ctx.fillStyle = ci === 0 ? '#ffd166' : (col.pqc ? '#d8ccff' : '#d8e4f0');
+            ctx.fillText((ci === 0 ? '🔑 ' : '• ') + col.name.slice(0, 18), c.x + 9, ry);
+            ctx.fillStyle = col.pqc ? '#c084fc' : '#8a7a5c';
+            ctx.textAlign = 'right';
+            ctx.fillText(col.pqc ? col.pqc : col.type.slice(0, 12), c.x + c.w - 8, ry);
+            ctx.textAlign = 'left';
+            ry += 11.8;
+          });
+          // Sample live row footer
+          ctx.strokeStyle = 'rgba(245, 158, 11, 0.25)';
+          ctx.beginPath(); ctx.moveTo(c.x + 8, ry - 2); ctx.lineTo(c.x + c.w - 8, ry - 2); ctx.stroke();
+          ry += 9;
+          ctx.font = '6.2px Consolas, monospace';
+          dn.rows.slice(0, 3).forEach((r) => {
+            const vals = Object.values(r).slice(0, 3).map((v) => String(v).slice(0, 11)).join(' | ');
+            ctx.fillStyle = '#c2a878';
+            ctx.fillText(vals.slice(0, 38), c.x + 9, ry);
+            ry += 9.5;
+          });
+
+          // Floating endpoint badge on DB card when highlighted
+          if (ep) {
+            ctx.restore();
+            ctx.save();
+            const badgeTxt = `↳ ${ep.label}`;
+            ctx.font = 'bold 8.2px Consolas, monospace';
+            const bw = ctx.measureText(badgeTxt).width + 12;
+            ctx.fillStyle = '#090d16';
+            ctx.strokeStyle = ep.color;
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.roundRect ? ctx.roundRect(c.x + c.w / 2 - bw / 2, c.y - 17, bw, 14, 7) : ctx.rect(c.x + c.w / 2 - bw / 2, c.y - 17, bw, 14);
+            ctx.fill(); ctx.stroke();
+            ctx.fillStyle = ep.color;
+            ctx.textAlign = 'center';
+            ctx.fillText(badgeTxt, c.x + c.w / 2, c.y - 7.5);
+            ctx.textAlign = 'left';
+          }
+          ctx.restore();
+          continue;
+        }
+
+        // ---- SOURCE CODE FILE CARD ----
+        const f = c.file;
+        ctx.fillStyle = isLocked ? 'rgba(72, 218, 155, 0.24)' : isSel ? 'rgba(56, 189, 248, 0.22)' : 'rgba(18, 32, 52, 0.88)';
         ctx.fillRect(c.x + 1, c.y + 1, c.w - 2, 26);
-        ctx.fillStyle = f.layerColor;
-        ctx.fillRect(c.x + 1, c.y + 26, c.w - 2, 1.4);
+        ctx.fillStyle = isLocked ? '#48DA9B' : ep ? ep.color : f.layerColor;
+        ctx.fillRect(c.x + 1, c.y + 26, c.w - 2, 1.5);
 
         ctx.font = 'bold 9.5px Consolas, monospace';
-        ctx.fillStyle = isSel ? '#ffffff' : '#dceeff';
+        ctx.fillStyle = isLocked || isSel ? '#ffffff' : '#dceeff';
+        const prefix = isLocked ? '🔒 ' : '';
         const shortName = f.name.length > 20 ? f.name.slice(0, 19) + '…' : f.name;
-        ctx.fillText(shortName + (f.dirty ? ' ●' : ''), c.x + 7, c.y + 13);
-        ctx.font = '7.5px Consolas, monospace';
-        ctx.fillStyle = '#7e9bb9';
-        ctx.fillText(`${f.lang} · ${f.lines}L · ${f.fnCount} fn`, c.x + 7, c.y + 22);
+        ctx.fillText(prefix + shortName + (f.dirty ? ' ●' : ''), c.x + 7, c.y + 13);
+        ctx.font = '7.3px Consolas, monospace';
+        ctx.fillStyle = isLocked ? '#b8fbe0' : '#7e9bb9';
+        const rawLines = String(state.files[f.path] ?? '').split(/\r?\n/);
+        const scrollOff = getCardScroll(c.key, rawLines.length);
+        const scrollTag = (isLocked || scrollOff > 0) ? ` · L${scrollOff + 1}` : '';
+        ctx.fillText(`${f.lang} · ${f.lines}L · ${f.fnCount} fn${scrollTag}`, c.x + 7, c.y + 22);
 
-        // Inner syntax-colored code preview / live source lines
         ctx.beginPath();
         ctx.rect(c.x + 3, c.y + 29, c.w - 6, c.h - 33);
         ctx.clip();
 
-        const rawLines = String(state.files[f.path] ?? '').split(/\r?\n/);
-        const scrollOff = Math.max(0, Math.min(Math.max(0, rawLines.length - 12), cardScrollMap.get(f.path) || 0));
-        const maxVis = fullTextLod ? 28 : 42;
-        const lineStep = fullTextLod ? 7.6 : 4.9;
+        const maxVis = fullTextLod ? FULL_MAX_VIS : MINI_MAX_VIS;
+        const lineStep = fullTextLod ? FULL_LINE_STEP : MINI_LINE_STEP;
         const activePart = isSel && selectedPartIdx >= 0 ? f.parts[selectedPartIdx] : null;
+        const fileFlows = (scanIndex.lineFlows && scanIndex.lineFlows.get(f.path)) || [];
+        const flowByLine = new Map();
+        for (const fl of fileFlows) {
+          if (!flowByLine.has(fl.line)) flowByLine.set(fl.line, []);
+          flowByLine.get(fl.line).push(fl);
+        }
 
-        // Inner function/class/section highlight bands (Automaton Voice signature!)
+        // Inner function/class/section bands
         for (const p of f.parts) {
           const relS = p.start - 1 - scrollOff;
           const relE = Math.min(maxVis, p.end - 1 - scrollOff);
           if (relE < 0 || relS > maxVis) continue;
           const py = c.y + 32 + Math.max(0, relS) * lineStep;
           const ph = Math.max(lineStep, (relE - Math.max(0, relS) + 1) * lineStep);
-          const col = p.kind === 'cls' ? 'rgba(176, 160, 255, 0.14)' : p.kind === 'fn' ? 'rgba(72, 218, 155, 0.14)' : 'rgba(255, 184, 108, 0.13)';
+          const col = p.kind === 'cls' ? 'rgba(176, 160, 255, 0.11)' : p.kind === 'fn' ? 'rgba(72, 218, 155, 0.1)' : 'rgba(255, 184, 108, 0.08)';
           const bar = p.kind === 'cls' ? '#b0a0ff' : p.kind === 'fn' ? '#48DA9B' : '#ffb86c';
-          ctx.fillStyle = (activePart === p) ? 'rgba(108, 196, 255, 0.28)' : col;
-          ctx.fillRect(c.x + 5, py, c.w - 10, ph);
+          ctx.fillStyle = (activePart === p) ? 'rgba(108, 196, 255, 0.25)' : col;
+          ctx.fillRect(c.x + 5, py, c.w - 14, ph);
           ctx.fillStyle = (activePart === p) ? '#ffffff' : bar;
-          ctx.fillRect(c.x + 5, py, 2.5, ph);
+          ctx.fillRect(c.x + 5, py, 2.2, ph);
+        }
+
+        // Highlight active endpoint target line inside destination card!
+        if (ep) {
+          const relT = ep.targetLine - 1 - scrollOff;
+          if (relT >= 0 && relT < maxVis) {
+            const tyLine = c.y + 32 + relT * lineStep;
+            ctx.fillStyle = ep.color + '44';
+            ctx.fillRect(c.x + 4, tyLine - 0.5, c.w - 10, lineStep + 1.5);
+            ctx.fillStyle = ep.color;
+            ctx.fillRect(c.x + 4, tyLine - 0.5, 3.5, lineStep + 1.5);
+          }
+        }
+
+        // Highlight active playhead focus band when locked!
+        if (isLocked) {
+          const relF = lockedFocusLine - 1 - scrollOff;
+          if (relF >= 0 && relF < maxVis) {
+            const fy = c.y + 32 + relF * lineStep;
+            ctx.fillStyle = 'rgba(72, 218, 155, 0.2)';
+            ctx.fillRect(c.x + 4, fy - 0.5, c.w - 12, lineStep + 1);
+            ctx.fillStyle = '#7ef2be';
+            ctx.beginPath();
+            ctx.moveTo(c.x + 4, fy);
+            ctx.lineTo(c.x + 8.5, fy + lineStep / 2);
+            ctx.lineTo(c.x + 4, fy + lineStep);
+            ctx.closePath();
+            ctx.fill();
+          }
         }
 
         if (fullTextLod) {
-          ctx.font = '6.2px Consolas, monospace';
+          ctx.font = '6px Consolas, monospace';
           for (let li = 0; li < maxVis && (scrollOff + li) < rawLines.length; li++) {
-            const codeLn = rawLines[scrollOff + li];
+            const ln = scrollOff + li + 1;
+            const codeLn = rawLines[ln - 1];
             const y = c.y + 38 + li * lineStep;
-            ctx.fillStyle = '#4e637d';
-            ctx.fillText(String(scrollOff + li + 1).padStart(2, ' '), c.x + 10, y);
+            const lfs = flowByLine.get(ln);
+
+            if (lfs && lfs.length) {
+              const primary = lfs[0];
+              ctx.fillStyle = primary.color + (isLocked && Math.abs(ln - lockedFocusLine) <= 2 ? '30' : '18');
+              ctx.fillRect(c.x + 8, y - 5.5, c.w - 17, lineStep);
+              ctx.fillStyle = primary.color;
+              ctx.beginPath();
+              ctx.arc(c.x + c.w - 11, y - 1.8, 2.1, 0, Math.PI * 2);
+              ctx.fill();
+            }
+
+            ctx.fillStyle = (isLocked && ln === lockedFocusLine) ? '#7ef2be' : (isHov && ln === hoveredLineNum) ? '#ffffff' : '#4e637d';
+            ctx.fillText(String(ln).padStart(2, ' '), c.x + 10, y);
+
             const t = codeLn.trim();
             if (t.startsWith('//') || t.startsWith('#') || t.startsWith('--')) ctx.fillStyle = '#5c728d';
+            else if (lfs && lfs.some((x) => x.category === 'data_write')) ctx.fillStyle = '#ff9ec0';
+            else if (lfs && lfs.some((x) => x.category === 'data_read')) ctx.fillStyle = '#ffd099';
+            else if (lfs && lfs.some((x) => x.category === 'internal_call')) ctx.fillStyle = '#ddb4ff';
+            else if (lfs && lfs.some((x) => x.category === 'call')) ctx.fillStyle = '#7ef2be';
             else if (/^(class|function|def|fn|const|let|var|export|return|CREATE|define)\b/.test(t)) ctx.fillStyle = '#c4b5fd';
-            else if (/PQENC|PQBIDX|ML-KEM|ML-DSA|\$[A-Za-z_]/.test(codeLn)) ctx.fillStyle = '#7ef2be';
             else ctx.fillStyle = '#cbe0f5';
-            ctx.fillText(codeLn.slice(0, 44), c.x + 22, y);
+            ctx.fillText(codeLn.slice(0, 42), c.x + 22, y);
           }
         } else {
-          // Crisp minimap token bars for ultra-clean Automaton Voice overview look
           for (let li = 0; li < maxVis && (scrollOff + li) < rawLines.length; li++) {
-            const codeLn = rawLines[scrollOff + li];
+            const ln = scrollOff + li + 1;
+            const codeLn = rawLines[ln - 1];
             const t = codeLn.trim();
             if (!t) continue;
-            const indent = Math.min(28, (codeLn.length - codeLn.trimStart().length) * 2.8);
-            const barW = Math.min(c.w - 20 - indent, Math.max(10, t.length * 2.4));
+            const lfs = flowByLine.get(ln);
+            const indent = Math.min(26, (codeLn.length - codeLn.trimStart().length) * 2.5);
+            const barW = Math.min(c.w - 22 - indent, Math.max(10, t.length * 2.3));
             const y = c.y + 33 + li * lineStep;
-            if (t.startsWith('//') || t.startsWith('#') || t.startsWith('--')) ctx.fillStyle = 'rgba(120, 145, 175, 0.35)';
+            if (lfs && lfs.length) ctx.fillStyle = lfs[0].color;
+            else if (t.startsWith('//') || t.startsWith('#') || t.startsWith('--')) ctx.fillStyle = 'rgba(120, 145, 175, 0.35)';
             else if (/^(class|interface|struct|CREATE)\b/.test(t)) ctx.fillStyle = 'rgba(176, 160, 255, 0.85)';
             else if (/^(export\s+)?(async\s+)?(public\s+|private\s+|static\s+)*(function|def|fn|fun)\b/.test(t)) ctx.fillStyle = 'rgba(72, 218, 155, 0.88)';
             else if (/^(const|let|var|define|\$[A-Za-z_]|[A-Z_]{3,}=)/.test(t)) ctx.fillStyle = 'rgba(255, 184, 108, 0.72)';
@@ -5699,70 +6916,274 @@
             ctx.fillRect(c.x + 11 + indent, y, barW, 2.3);
           }
         }
+
+        // Built-in right-edge vertical mini-scrollbar (when file exceeds visible lines)
+        if (rawLines.length > maxVis) {
+          const trackX = c.x + c.w - 6;
+          const trackY = c.y + 32;
+          const trackH = c.h - 38;
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+          ctx.fillRect(trackX, trackY, 3, trackH);
+          const thumbH = Math.max(14, trackH * (maxVis / rawLines.length));
+          const maxOff = Math.max(1, rawLines.length - 10);
+          const thumbY = trackY + (trackH - thumbH) * Math.min(1, scrollOff / maxOff);
+          ctx.fillStyle = isLocked ? '#48DA9B' : '#6cc4ff';
+          ctx.fillRect(trackX, thumbY, 3, thumbH);
+        }
+
+        if (ep) {
+          ctx.restore();
+          ctx.save();
+          const badgeTxt = `↳ ${ep.label} :L${ep.targetLine}`;
+          ctx.font = 'bold 7.8px Consolas, monospace';
+          const bw = ctx.measureText(badgeTxt).width + 12;
+          ctx.fillStyle = '#090d16';
+          ctx.strokeStyle = ep.color;
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.roundRect ? ctx.roundRect(c.x + c.w / 2 - bw / 2, c.y - 17, bw, 14, 7) : ctx.rect(c.x + c.w / 2 - bw / 2, c.y - 17, bw, 14);
+          ctx.fill(); ctx.stroke();
+          ctx.fillStyle = ep.color;
+          ctx.textAlign = 'center';
+          ctx.fillText(badgeTxt, c.x + c.w / 2, c.y - 7.5);
+          ctx.textAlign = 'left';
+        }
         ctx.restore();
       }
 
-      // Draw Linked-List sequential chain if enabled
+      // 4. Linked-List sequential chain if enabled
       if (linkedListMode && cardRects.length > 1) {
-        ctx.strokeStyle = 'rgba(255, 184, 108, 0.78)';
-        ctx.lineWidth = 2;
+        ctx.strokeStyle = 'rgba(255, 184, 108, 0.72)';
+        ctx.lineWidth = 1.8;
         ctx.setLineDash([6, 4]);
         for (let i = 0; i < cardRects.length - 1; i++) {
           const a = cardRects[i], b = cardRects[i + 1];
-          ctx.beginPath();
-          ctx.moveTo(a.x + a.w, a.y + a.h * 0.5);
-          ctx.lineTo(b.x, b.y + b.h * 0.5);
-          ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(a.x + a.w, a.y + a.h * 0.5); ctx.lineTo(b.x, b.y + b.h * 0.5); ctx.stroke();
         }
         ctx.setLineDash([]);
       }
 
-      // Draw HOT glowing Bezier data-traversal curves + port pins + animated pulses ON TOP
-      if (showDataPaths && selectedFileIdx >= 0) {
-        for (const e of scanIndex.edges) {
-          if (e.from !== selectedFileIdx && e.to !== selectedFileIdx) continue;
-          const a = rectByIdx.get(e.from), b = rectByIdx.get(e.to);
-          if (!a || !b) continue;
-          const isOut = e.from === selectedFileIdx;
-          const aRight = (b.x + b.w / 2) >= (a.x + a.w / 2);
-          const ax = aRight ? a.x + a.w : a.x;
-          const bx = aRight ? b.x : b.x + b.w;
-          const aRatio = (e.fromPart >= 0 && a.file.parts.length) ? ((e.fromPart + 1) / (a.file.parts.length + 1)) : 0.45;
-          const bRatio = (e.toPart >= 0 && b.file.parts.length) ? ((e.toPart + 1) / (b.file.parts.length + 1)) : 0.45;
-          const ay = a.y + 34 + aRatio * (a.h - 46);
-          const by = b.y + 34 + bRatio * (b.h - 46);
-          const dx = Math.max(55, Math.abs(bx - ax) * 0.45);
-          const cp1x = aRight ? ax + dx : ax - dx;
-          const cp2x = aRight ? bx - dx : bx + dx;
+      // 5. LIVE COLOR-CODED SCROLL-SYNCHRONIZED FLOWS (Calls vs Local Arcs vs Imports vs Data Read vs Data Write!)
+      if (showDataPaths && activeNode && !activeNode.isDbNode) {
+        const srcCard = rectByKey.get(activeNode.key);
+        if (srcCard) {
+          const srcOff = getCardScroll(activeNode.key, activeNode.file.lines);
+          const srcStep = fullTextLod ? FULL_LINE_STEP : MINI_LINE_STEP;
+          const srcMaxVis = fullTextLod ? FULL_MAX_VIS : MINI_MAX_VIS;
 
-          const col = isOut ? '#38bdf8' : '#34d399';
-          ctx.save();
-          ctx.strokeStyle = col;
-          ctx.lineWidth = 2.1;
-          ctx.shadowColor = col;
-          ctx.shadowBlur = 10;
-          ctx.beginPath();
-          ctx.moveTo(ax, ay);
-          ctx.bezierCurveTo(cp1x, ay, cp2x, by, bx, by);
-          ctx.stroke();
+          const internalFlows = [];
+          const externalFlows = [];
+          for (const fl of activeScrolledFlows) {
+            if (fl.category === 'internal_call') internalFlows.push(fl);
+            else externalFlows.push(fl);
+          }
 
-          // Glowing edge port pins (signature Automaton Voice white-core dots)
-          ctx.fillStyle = '#eafff6';
-          ctx.beginPath(); ctx.arc(ax, ay, 3.6, 0, Math.PI * 2); ctx.fill();
-          ctx.beginPath(); ctx.arc(bx, by, 3.6, 0, Math.PI * 2); ctx.fill();
+          // 5A. Same-file INTERNAL call arcs along the right outer margin (#c084fc violet!)
+          let topArcLabelSlot = 0;
+          let botArcLabelSlot = 0;
+          internalFlows.forEach((fl, idx) => {
+            const relS = fl.line - 1 - srcOff;
+            if (relS < 0 || relS >= srcMaxVis) return;
+            const sy = srcCard.y + 35 + relS * srcStep;
+            const relT = fl.targetLine - 1 - srcOff;
+            const targetVisible = relT >= 0 && relT < srcMaxVis;
+            const ty = targetVisible
+              ? (srcCard.y + 35 + relT * srcStep)
+              : (relT < 0 ? srcCard.y + 31 : srcCard.y + srcCard.h - 7);
+            const bulge = 18 + (idx % 4) * 11;
+            const ax = srcCard.x + srcCard.w;
+            const isHot = lockedKey && Math.abs(fl.line - lockedFocusLine) <= 3;
 
-          // Animated travelling data packet dot along Bezier curve
-          const t = (pulseT * 0.55 + (e.from * 0.17 + e.to * 0.31)) % 1;
-          const mt = 1 - t;
-          const px = mt * mt * mt * ax + 3 * mt * mt * t * cp1x + 3 * mt * t * t * cp2x + t * t * t * bx;
-          const py = mt * mt * mt * ay + 3 * mt * mt * t * ay + 3 * mt * t * t * by + t * t * t * by;
-          ctx.fillStyle = '#ffffff';
-          ctx.beginPath(); ctx.arc(px, py, 3.2, 0, Math.PI * 2); ctx.fill();
-          ctx.restore();
+            ctx.save();
+            ctx.strokeStyle = '#c084fc';
+            ctx.globalAlpha = lockedKey ? (isHot ? 0.98 : 0.62) : 0.78;
+            ctx.lineWidth = isHot ? 2.2 : 1.4;
+            ctx.shadowColor = '#c084fc';
+            ctx.shadowBlur = isHot ? 12 : 6;
+            ctx.beginPath();
+            ctx.moveTo(ax, sy);
+            ctx.bezierCurveTo(ax + bulge, sy, ax + bulge, ty, ax, ty);
+            ctx.stroke();
+
+            ctx.fillStyle = '#f3e8ff';
+            ctx.beginPath(); ctx.arc(ax, sy, 2.7, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(ax, ty, 2.7, 0, Math.PI * 2); ctx.fill();
+
+            if (lockedKey && !targetVisible) {
+              const slot = relT < 0 ? (topArcLabelSlot++) : (botArcLabelSlot++);
+              const txt = `${relT < 0 ? '↑' : '↓'}L${fl.targetLine}`;
+              ctx.shadowBlur = 0;
+              ctx.font = 'bold 6.4px Consolas, monospace';
+              const tw = ctx.measureText(txt).width;
+              const lx = ax + bulge + 3;
+              const ly = relT < 0 ? (ty + slot * 9.5 - 3) : (ty - slot * 9.5 - 5);
+              ctx.fillStyle = 'rgba(20, 10, 38, 0.92)';
+              ctx.fillRect(lx - 2, ly - 5, tw + 4, 8.5);
+              ctx.fillStyle = '#e9d5ff';
+              ctx.fillText(txt, lx, ly + 1.5);
+            }
+            ctx.restore();
+          });
+
+          // 5B. External Calls (#34d399), Imports (#38bdf8), Data Reads/DB SELECT (#ffb86c), Data Writes/DB INSERT (#ff6b9d)
+          externalFlows.forEach((fl, fi) => {
+            const dstCard = rectByKey.get(fl.targetKey);
+            if (!dstCard) return;
+            const relS = Math.max(0, Math.min(srcMaxVis - 1, fl.line - 1 - srcOff));
+            const sy = srcCard.y + 35 + relS * srcStep;
+
+            const isDbDst = dstCard.isDbNode;
+            let ax, ay, bx, by, cp1x, cp1y, cp2x, cp2y;
+            if (isDbDst && dstCard.y > srcCard.y + srcCard.h - 20) {
+              const dstColY = dstCard.y + 38 + Math.min(8, Math.max(0, fl.targetLine - 1)) * 11.8;
+              const goRight = (dstCard.x + dstCard.w / 2) >= (srcCard.x + srcCard.w / 2);
+              ax = goRight ? srcCard.x + srcCard.w : srcCard.x;
+              ay = sy;
+              bx = goRight ? dstCard.x : dstCard.x + dstCard.w;
+              by = Math.min(dstCard.y + dstCard.h - 10, dstColY);
+              const pull = Math.max(55, Math.abs(bx - ax) * 0.48);
+              cp1x = goRight ? ax + pull : ax - pull; cp1y = ay;
+              cp2x = goRight ? bx - pull : bx + pull; cp2y = by;
+            } else {
+              const goRight = (dstCard.x + dstCard.w / 2) >= (srcCard.x + srcCard.w / 2);
+              ax = goRight ? srcCard.x + srcCard.w : srcCard.x;
+              ay = sy;
+              bx = goRight ? dstCard.x : dstCard.x + dstCard.w;
+              const dstOff = dstCard.isDbNode ? 0 : getCardScroll(dstCard.key, dstCard.file.lines);
+              const relD = Math.max(0, Math.min((fullTextLod ? FULL_MAX_VIS : MINI_MAX_VIS) - 1, fl.targetLine - 1 - dstOff));
+              by = Math.min(dstCard.y + dstCard.h - 10, dstCard.y + 35 + relD * (dstCard.isDbNode ? 11.8 : srcStep));
+              const pull = Math.max(58, Math.abs(bx - ax) * 0.46);
+              cp1x = goRight ? ax + pull : ax - pull; cp1y = ay;
+              cp2x = goRight ? bx - pull : bx + pull; cp2y = by;
+            }
+
+            const dist = lockedKey ? Math.abs(fl.line - lockedFocusLine) : 3;
+            const isHot = lockedKey ? dist <= 3 : true;
+            const isData = fl.category === 'data_read' || fl.category === 'data_write';
+
+            ctx.save();
+            ctx.strokeStyle = fl.color;
+            ctx.globalAlpha = lockedKey ? (dist <= 2 ? 1 : dist <= 6 ? 0.78 : 0.42) : 0.85;
+            ctx.lineWidth = isData ? (isHot ? 2.7 : 1.7) : (isHot ? 2.1 : 1.3);
+            if (fl.category === 'import') ctx.setLineDash([5, 4]);
+            ctx.shadowColor = fl.color;
+            ctx.shadowBlur = isHot ? 12 : 5;
+            ctx.beginPath();
+            ctx.moveTo(ax, ay);
+            ctx.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, bx, by);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Glowing anchor pins
+            ctx.fillStyle = '#ffffff';
+            if (isData) {
+              drawDiamond(ctx, ax, ay, isHot ? 4 : 2.8);
+              drawDiamond(ctx, bx, by, isHot ? 4.2 : 3);
+            } else {
+              ctx.beginPath(); ctx.arc(ax, ay, isHot ? 3.5 : 2.5, 0, Math.PI * 2); ctx.fill();
+              ctx.beginPath(); ctx.arc(bx, by, isHot ? 3.6 : 2.6, 0, Math.PI * 2); ctx.fill();
+            }
+
+            // Animated data/call pulse packet
+            const t = (pulseT * (isData ? 0.65 : 0.5) + fi * 0.19) % 1;
+            const mt = 1 - t;
+            const px = mt * mt * mt * ax + 3 * mt * mt * t * cp1x + 3 * mt * t * t * cp2x + t * t * t * bx;
+            const py = mt * mt * mt * ay + 3 * mt * mt * t * cp1y + 3 * mt * t * t * cp2y + t * t * t * by;
+            ctx.fillStyle = isData ? fl.color : '#ffffff';
+            if (isData) drawDiamond(ctx, px, py, 3.8);
+            else { ctx.beginPath(); ctx.arc(px, py, 3, 0, Math.PI * 2); ctx.fill(); }
+            ctx.restore();
+          });
+
+          // 5C. Incoming caller curves to selected file (emerald #34d399)
+          if (!lockedKey) {
+            for (const e of scanIndex.edges) {
+              if (e.to !== activeNode.file.id) continue;
+              const caller = rectByKey.get(`file:${e.from}`);
+              if (!caller) continue;
+              const goRight = (srcCard.x + srcCard.w / 2) >= (caller.x + caller.w / 2);
+              const ax = goRight ? caller.x + caller.w : caller.x;
+              const ay = caller.y + 62;
+              const bx = goRight ? srcCard.x : srcCard.x + srcCard.w;
+              const by = srcCard.y + 62;
+              const pull = Math.max(55, Math.abs(bx - ax) * 0.45);
+              ctx.save();
+              ctx.strokeStyle = '#34d399';
+              ctx.globalAlpha = 0.72;
+              ctx.lineWidth = 1.8;
+              ctx.beginPath();
+              ctx.moveTo(ax, ay);
+              ctx.bezierCurveTo(goRight ? ax + pull : ax - pull, ay, goRight ? bx - pull : bx + pull, by, bx, by);
+              ctx.stroke();
+              ctx.fillStyle = '#d6ffec';
+              ctx.beginPath(); ctx.arc(ax, ay, 3, 0, Math.PI * 2); ctx.fill();
+              ctx.beginPath(); ctx.arc(bx, by, 3, 0, Math.PI * 2); ctx.fill();
+              ctx.restore();
+            }
+          }
+        }
+      } else if (showDataPaths && activeNode && activeNode.isDbNode) {
+        // When a Demo DB table card is selected, draw all incoming SQL READ/WRITE ribbons into it!
+        const dbCard = rectByKey.get(activeNode.key);
+        if (dbCard) {
+          (scanIndex.dbEdges || []).filter((de) => de.toDb === activeNode.dbNode.tableName).forEach((de, di) => {
+            const sc = rectByKey.get(`file:${de.from}`);
+            if (!sc) return;
+            const col = de.category === 'data_write' ? '#ff6b9d' : '#ffb86c';
+            const ax = sc.x + sc.w / 2, ay = sc.y + sc.h;
+            const bx = dbCard.x + dbCard.w * ((di + 1) / 4), by = dbCard.y;
+            const my = (ay + by) / 2;
+            ctx.save();
+            ctx.strokeStyle = col;
+            ctx.lineWidth = 2.6;
+            ctx.shadowColor = col; ctx.shadowBlur = 12;
+            ctx.beginPath(); ctx.moveTo(ax, ay); ctx.bezierCurveTo(ax, my, bx, my, bx, by); ctx.stroke();
+            ctx.fillStyle = '#ffffff';
+            drawDiamond(ctx, ax, ay, 4); drawDiamond(ctx, bx, by, 4.2);
+            const t = (pulseT * 0.65 + di * 0.25) % 1, mt = 1 - t;
+            const px = mt * mt * mt * ax + 3 * mt * mt * t * ax + 3 * mt * t * t * bx + t * t * t * bx;
+            const py = mt * mt * mt * ay + 3 * mt * mt * t * my + 3 * mt * t * t * my + t * t * t * by;
+            ctx.fillStyle = col; drawDiamond(ctx, px, py, 4);
+            ctx.restore();
+          });
         }
       }
 
       ctx.restore();
+
+      // 6. Update off-screen endpoint beacon pills when locked & zoomed in!
+      if (lockedKey && $('cbBeaconsHost')) {
+        const beacons = [];
+        for (const [tk, ep] of endpointHighlights.entries()) {
+          const dc = rectByKey.get(tk);
+          if (!dc) continue;
+          const sx = (dc.x + dc.w / 2 - camX) * zoom + cw / 2;
+          const sy = (dc.y + dc.h / 2 - camY) * zoom + ch / 2;
+          const onScreen = sx >= 20 && sx <= cw - 20 && sy >= 50 && sy <= ch - 30;
+          if (!onScreen) {
+            const name = dc.isDbNode ? `DB: ${dc.dbNode.tableName}` : dc.file.name;
+            const dirArrow = sx < 20 ? '↖' : sx > cw - 20 ? '↗' : (sy > ch - 30 ? '↓' : '↑');
+            beacons.push({ tk, ep, text: `${dirArrow} ${name} (${ep.label})` });
+          }
+        }
+        const sig = beacons.map((b) => b.text).join('|');
+        if (sig !== lastBeaconSig) {
+          lastBeaconSig = sig;
+          $('cbBeaconsHost').innerHTML = beacons.slice(0, 6).map((b) =>
+            `<button type="button" class="cb-beacon-btn" style="border-color:${b.ep.color};color:${b.ep.color};" data-beacon-key="${escapeHtml(b.tk)}" data-beacon-line="${b.ep.targetLine}">${escapeHtml(b.text)}</button>`
+          ).join('');
+          $('cbBeaconsHost').querySelectorAll('[data-beacon-key]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const bk = btn.dataset.beaconKey;
+              const bl = parseInt(btn.dataset.beaconLine, 10) || 1;
+              unlockFile(true);
+              cardScrollMap.set(bk, Math.max(0, bl - 4));
+              zoomToKey(bk, true);
+            });
+          });
+        }
+      }
+
       if ($('cbZoomPct')) $('cbZoomPct').textContent = `${Math.round(zoom * 100)}%`;
     }
 
@@ -5770,43 +7191,56 @@
       ctx.fillStyle = '#050a14';
       ctx.fillRect(0, 0, cw, ch);
       if ($('cbLodBadge')) $('cbLodBadge').textContent = 'LOD: 3D Orbital Graph';
-      const files = scanIndex.files.filter((f) => !hiddenLayers.has(f.layer));
-      const layerIds = Array.from(new Set(files.map((f) => f.layer)));
+      const nodesAll = [
+        ...scanIndex.files.filter((f) => !hiddenLayers.has(f.layer)).map((f) => ({ key: `file:${f.id}`, isDbNode: false, file: f, dbNode: null, layer: f.layer, color: f.layerColor, label: f.name, size: f.lines })),
+        ...(showDemoDb && !hiddenLayers.has('demo-db') ? (scanIndex.dbTableNodes || []).map((d) => ({ key: d.id, isDbNode: true, file: null, dbNode: d, layer: 'demo-db', color: '#f59e0b', label: `DB:${d.tableName}`, size: d.rows.length * 8 + 16 })) : []),
+      ];
+      const layerIds = Array.from(new Set(nodesAll.map((n) => n.layer)));
       const cosY = Math.cos(orbYaw), sinY = Math.sin(orbYaw);
       const cosP = Math.cos(orbPitch), sinP = Math.sin(orbPitch);
       const proj = new Map();
       orbNodes = [];
 
-      files.forEach((f, i) => {
-        const li = layerIds.indexOf(f.layer);
-        const same = files.filter((x) => x.layer === f.layer);
-        const si = same.indexOf(f);
-        const rad = 110 + same.length * 16;
-        const ang = (si / Math.max(1, same.length)) * Math.PI * 2 + li * 0.6;
+      nodesAll.forEach((n) => {
+        const li = layerIds.indexOf(n.layer);
+        const same = nodesAll.filter((x) => x.layer === n.layer);
+        const si = same.indexOf(n);
+        const rad = 115 + same.length * 15;
+        const ang = (si / Math.max(1, same.length)) * Math.PI * 2 + li * 0.65;
         const x0 = Math.cos(ang) * rad;
         const z0 = Math.sin(ang) * rad;
-        const y0 = (li - (layerIds.length - 1) / 2) * 82;
+        const y0 = (li - (layerIds.length - 1) / 2) * 74;
 
         const rx = x0 * cosY - z0 * sinY;
         const rz1 = x0 * sinY + z0 * cosY;
         const ry = y0 * cosP - rz1 * sinP;
         const rz = y0 * sinP + rz1 * cosP;
-        const scale = (460 / (460 + rz + 180)) * zoom * 1.15;
+        const scale = (460 / (460 + rz + 190)) * zoom * 1.1;
         const sx = cw / 2 + rx * scale;
         const sy = ch / 2 + ry * scale + 12;
-        const sr = Math.max(7, Math.min(20, (7 + Math.sqrt(f.lines) * 0.9) * scale));
-        const item = { idx: f.id, file: f, sx, sy, sr, z: rz };
-        proj.set(f.id, item);
+        const sr = Math.max(7, Math.min(20, (7 + Math.sqrt(n.size) * 0.85) * scale));
+        const item = { ...n, sx, sy, sr, z: rz };
+        proj.set(n.key, item);
         orbNodes.push(item);
       });
 
       if (showDataPaths) {
         for (const e of scanIndex.edges) {
-          const a = proj.get(e.from), b = proj.get(e.to);
+          const a = proj.get(`file:${e.from}`), b = proj.get(`file:${e.to}`);
           if (!a || !b) continue;
-          const hot = e.from === selectedFileIdx || e.to === selectedFileIdx;
-          ctx.strokeStyle = hot ? (e.from === selectedFileIdx ? '#38bdf8' : '#34d399') : 'rgba(108, 196, 255, 0.2)';
-          ctx.lineWidth = hot ? 2.2 : 1;
+          const hot = a.key === selectedKey || b.key === selectedKey;
+          ctx.strokeStyle = hot ? (a.key === selectedKey ? '#38bdf8' : '#34d399') : 'rgba(108, 196, 255, 0.18)';
+          ctx.lineWidth = hot ? 2.1 : 1;
+          ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.stroke();
+        }
+        for (const de of (scanIndex.dbEdges || [])) {
+          const a = proj.get(`file:${de.from}`), b = proj.get(`db:${de.toDb}`);
+          if (!a || !b) continue;
+          const hot = a.key === selectedKey || b.key === selectedKey;
+          ctx.strokeStyle = de.category === 'data_write'
+            ? (hot ? '#ff6b9d' : 'rgba(255,107,157,0.28)')
+            : (hot ? '#ffb86c' : 'rgba(255,184,108,0.28)');
+          ctx.lineWidth = hot ? 2.4 : 1.1;
           ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.stroke();
         }
       }
@@ -5814,21 +7248,25 @@
       orbNodes.sort((a, b) => b.z - a.z);
       const q = searchQuery.trim().toLowerCase();
       for (const n of orbNodes) {
-        const isSel = n.idx === selectedFileIdx;
-        const match = !q || n.file.path.toLowerCase().includes(q);
+        const isSel = n.key === selectedKey;
+        const match = !q || n.label.toLowerCase().includes(q);
         ctx.save();
         if (!match) ctx.globalAlpha = 0.25;
-        ctx.fillStyle = n.file.layerColor;
+        ctx.fillStyle = n.color;
         if (isSel) { ctx.shadowColor = '#6cc4ff'; ctx.shadowBlur = 18; }
-        ctx.beginPath(); ctx.arc(n.sx, n.sy, n.sr, 0, Math.PI * 2); ctx.fill();
+        if (n.isDbNode) {
+          drawDiamond(ctx, n.sx, n.sy, n.sr * 1.15);
+        } else {
+          ctx.beginPath(); ctx.arc(n.sx, n.sy, n.sr, 0, Math.PI * 2); ctx.fill();
+        }
         ctx.strokeStyle = isSel ? '#ffffff' : '#050a14';
         ctx.lineWidth = isSel ? 2.4 : 1.2;
         ctx.stroke();
         ctx.shadowBlur = 0;
-        ctx.font = `${isSel ? 'bold ' : ''}10px Consolas, monospace`;
-        ctx.fillStyle = isSel ? '#ffffff' : '#cde4fb';
+        ctx.font = `${isSel ? 'bold ' : ''}9.8px Consolas, monospace`;
+        ctx.fillStyle = isSel ? '#ffffff' : (n.isDbNode ? '#ffe0a3' : '#cde4fb');
         ctx.textAlign = 'center';
-        ctx.fillText(n.file.name, n.sx, n.sy + n.sr + 12);
+        ctx.fillText(n.label, n.sx, n.sy + n.sr + 12);
         ctx.restore();
       }
       if ($('cbZoomPct')) $('cbZoomPct').textContent = `${Math.round(zoom * 100)}%`;
@@ -5851,24 +7289,66 @@
       if (typeof ResizeObserver === 'function') new ResizeObserver(resize).observe(wrap);
       resize();
 
-      wrap.addEventListener('contextmenu', (e) => e.preventDefault());
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('#cbContextMenu')) hideContextMenu();
+      });
+
+      wrap.addEventListener('contextmenu', (e) => {
+        e.preventDefault();
+        // Open custom context menu only on quick right-click (right-drag tilts 3D)
+        if (Math.hypot(e.clientX - downX, e.clientY - downY) >= 8 && downBtn === 2) return;
+        const rect = canvas.getBoundingClientRect();
+        const sx = e.clientX - rect.left, sy = e.clientY - rect.top;
+        const hitKey = hitTestCard(sx, sy, rect.width, rect.height) || lockedKey || selectedKey;
+        if (!hitKey) return;
+        const cr = cardRects.find((c) => c.key === hitKey);
+        const w = screenToWorld(sx, sy, rect.width, rect.height);
+        const isFull = zoom >= 1.2 || !!lockedKey;
+        const lineNum = (cr && !cr.isDbNode && mode === 'codebrowse')
+          ? ((hitKey === lockedKey && (w.x < cr.x || w.x > cr.x + cr.w || w.y < cr.y || w.y > cr.y + cr.h))
+              ? lockedFocusLine
+              : computeLineAtWorldY(cr, w.y, isFull))
+          : getScrolledLineForKey(hitKey);
+
+        selectedKey = hitKey;
+        renderInspector();
+        // Shift+Right-Click teleports straight into Monaco at the exact scrolled line!
+        if (e.shiftKey && hitKey.startsWith('file:')) {
+          const n = resolveNode(hitKey);
+          if (n && n.file) {
+            hideContextMenu();
+            openFileInMonaco(n.file.path, lineNum, true);
+            toast(`Opened ${n.file.name} in Monaco at line ${lineNum}.`);
+            return;
+          }
+        }
+        openContextMenuAt(e.clientX, e.clientY, hitKey, lineNum);
+      });
+
       wrap.addEventListener('pointerdown', (e) => {
         if (e.target.closest('button')) return;
+        hideContextMenu();
         dragging = true;
+        downBtn = e.button;
         downX = lastX = e.clientX;
         downY = lastY = e.clientY;
         dragMode = (mode === 'original' || e.shiftKey || e.button === 2) ? 'tilt' : 'pan';
-        wrap.setPointerCapture?.(e.pointerId);
       });
       wrap.addEventListener('pointermove', (e) => {
         const rect = canvas.getBoundingClientRect();
         const sx = e.clientX - rect.left, sy = e.clientY - rect.top;
         if (!dragging) {
-          hoveredFileIdx = hitTestCard(sx, sy, rect.width, rect.height);
+          hoveredKey = hitTestCard(sx, sy, rect.width, rect.height);
+          if (hoveredKey && hoveredKey.startsWith('file:') && mode === 'codebrowse') {
+            const cr = cardRects.find((c) => c.key === hoveredKey);
+            const w = screenToWorld(sx, sy, rect.width, rect.height);
+            hoveredLineNum = cr ? computeLineAtWorldY(cr, w.y, zoom >= 1.2 || !!lockedKey) : -1;
+          } else hoveredLineNum = -1;
           return;
         }
         const dx = e.clientX - lastX, dy = e.clientY - lastY;
         lastX = e.clientX; lastY = e.clientY;
+        if (Math.hypot(e.clientX - downX, e.clientY - downY) < 4) return;
         if (dragMode === 'tilt') {
           if (mode === 'original') {
             orbYaw += dx * 0.008;
@@ -5887,11 +7367,25 @@
       wrap.addEventListener('pointerup', (e) => {
         if (!dragging) return;
         dragging = false;
-        if (Math.hypot(e.clientX - downX, e.clientY - downY) < 6) {
+        if (e.button === 0 && Math.hypot(e.clientX - downX, e.clientY - downY) < 6) {
           const rect = canvas.getBoundingClientRect();
-          const hit = hitTestCard(e.clientX - rect.left, e.clientY - rect.top, rect.width, rect.height);
-          if (hit >= 0) {
-            selectedFileIdx = hit;
+          const sx = e.clientX - rect.left, sy = e.clientY - rect.top;
+          const hit = hitTestCard(sx, sy, rect.width, rect.height);
+          if (hit) {
+            if (lockedKey && hit === lockedKey && mode === 'codebrowse') {
+              // Clicking a line inside the locked card sets the focus playhead directly to that line!
+              const cr = cardRects.find((c) => c.key === hit);
+              if (cr) {
+                const w = screenToWorld(sx, sy, rect.width, rect.height);
+                lockedFocusLine = computeLineAtWorldY(cr, w.y, true);
+                updateLockBanner();
+                const off = getCardScroll(lockedKey, cr.file.lines);
+                updateActiveFlowsInspector(cr.file, off, Math.min(cr.file.lines, off + FULL_MAX_VIS));
+              }
+              return;
+            }
+            if (lockedKey && hit !== lockedKey) unlockFile(true);
+            selectedKey = hit;
             selectedPartIdx = -1;
             renderInspector();
           }
@@ -5901,24 +7395,78 @@
         if (e.target.closest('button')) return;
         const rect = canvas.getBoundingClientRect();
         const hit = hitTestCard(e.clientX - rect.left, e.clientY - rect.top, rect.width, rect.height);
-        if (hit >= 0) zoomToCard(hit, true);
+        if (!hit) return;
+        if (hit.startsWith('file:')) lockFile(hit);
+        else zoomToKey(hit, true);
       });
       wrap.addEventListener('wheel', (e) => {
         e.preventDefault();
+        hideContextMenu();
         const rect = canvas.getBoundingClientRect();
         const sx = e.clientX - rect.left, sy = e.clientY - rect.top;
+        // When LOCKED onto a single file, plain mouse wheel scrolls right through its code tracing paths!
+        if (lockedKey && mode === 'codebrowse' && !e.ctrlKey && !e.metaKey) {
+          scrollCardBy(lockedKey, Math.sign(e.deltaY) * 2);
+          return;
+        }
         if (e.shiftKey && mode === 'codebrowse') {
           const hit = hitTestCard(sx, sy, rect.width, rect.height);
-          if (hit >= 0) {
-            const f = scanIndex.files[hit];
-            const cur = cardScrollMap.get(f.path) || 0;
-            cardScrollMap.set(f.path, Math.max(0, Math.min(Math.max(0, f.lines - 8), cur + Math.sign(e.deltaY) * 4)));
+          if (hit && hit.startsWith('file:')) {
+            scrollCardBy(hit, Math.sign(e.deltaY) * 3);
             return;
           }
         }
         const factor = e.deltaY < 0 ? 1.14 : 0.88;
-        targetZoom = Math.max(0.25, Math.min(3.2, targetZoom * factor));
+        targetZoom = Math.max(0.24, Math.min(3.2, targetZoom * factor));
       }, { passive: false });
+
+      // Context menu button actions
+      $('cbCtxOpenMonaco')?.addEventListener('click', () => {
+        if (!ctxTarget) return;
+        const t = ctxTarget;
+        hideContextMenu();
+        if (t.dbNode) {
+          openFileInMonaco(t.dbNode.schemaFile, t.dbNode.schemaLine, true);
+          toast(`Opened schema ${t.dbNode.schemaFile} at L${t.dbNode.schemaLine}.`);
+        } else if (t.file) {
+          openFileInMonaco(t.file.path, t.line, true);
+          toast(`Opened ${t.file.name} in Monaco at line ${t.line}.`);
+        }
+      });
+      $('cbCtxToggleLock')?.addEventListener('click', () => {
+        if (!ctxTarget) return;
+        const k = ctxTarget.key;
+        hideContextMenu();
+        if (lockedKey === k) unlockFile(); else lockFile(k);
+      });
+      $('cbCtxPin3d')?.addEventListener('click', () => {
+        if (!ctxTarget || !ctxTarget.file) return;
+        const t = ctxTarget;
+        hideContextMenu();
+        const s = Math.max(1, t.line - 4);
+        const en = Math.min(t.file.lines, s + 24);
+        pinFileTo3d(t.file.path, s, en, [t.line]);
+        flipToWall('arch');
+        setTimeout(() => codeWallApi.punchFlip(), 320);
+        toast(`Pinned ${t.file.name} (L${s}–L${en}) to Three.js 3D code slab.`);
+      });
+      $('cbCtxFlipVar')?.addEventListener('click', () => {
+        if (!ctxTarget || !ctxTarget.varId) return;
+        const vid = ctxTarget.varId;
+        hideContextMenu();
+        $('archVarSelect').value = vid;
+        $('monacoVarSelect').value = vid;
+        updateFlipModeUi('arch');
+        updateFlipModeUi('monaco');
+        flipToWall('monaco');
+        selectSidePane('flipper');
+      });
+      $('cbCtxQueryDb')?.addEventListener('click', () => {
+        if (!ctxTarget || !ctxTarget.dbNode) return;
+        const tn = ctxTarget.dbNode.tableName;
+        hideContextMenu();
+        openDbTableInWall4(tn);
+      });
 
       function tick() {
         pulseT += 0.016;
@@ -5938,8 +7486,11 @@
     }
 
     function rebuild() {
-      if (selectedFileIdx >= scanIndex.files.length) selectedFileIdx = scanIndex.files.length ? 0 : -1;
-      if (selectedFileIdx < 0 && scanIndex.files.length) selectedFileIdx = 0;
+      if (!resolveNode(selectedKey)) {
+        const authFile = scanIndex.files.find((f) => f.path === 'src/auth.php');
+        selectedKey = authFile ? `file:${authFile.id}` : (scanIndex.files.length ? 'file:0' : '');
+      }
+      if (lockedKey && !resolveNode(lockedKey)) lockedKey = '';
       selectedPartIdx = -1;
       layoutCards();
       renderKpisAndBars();
@@ -5953,21 +7504,45 @@
       fitAll,
       onActivated() {
         layoutCards();
-        fitAll(false);
+        if (!lockedKey) fitAll(false);
         renderInspector();
       },
-      setMode(m) {
-        mode = m === 'original' ? 'original' : 'codebrowse';
-        $('cbModeOriginalBtn')?.classList.toggle('active', mode === 'original');
-        $('cbModeBrowseBtn')?.classList.toggle('active', mode === 'codebrowse');
-        if ($('cbWallModeBadge')) $('cbWallModeBadge').textContent = mode === 'original' ? 'Original 3D Orbital' : 'CodeBrowse 3D Wall';
-        if (mode === 'original') { targetZoom = 0.88; }
-        else { fitAll(false); }
-      },
+      setMode,
       setSearch(q) { searchQuery = String(q || ''); },
-      stepZoom(factor) { targetZoom = Math.max(0.25, Math.min(3.2, targetZoom * factor)); },
-      codeZoomSelected() { if (selectedFileIdx >= 0) zoomToCard(selectedFileIdx, true); },
-      zoomToFile(idx) { selectedPartIdx = -1; zoomToCard(idx, false); },
+      stepZoom(factor) { targetZoom = Math.max(0.24, Math.min(3.2, targetZoom * factor)); },
+      codeZoomSelected() { if (selectedKey) zoomToKey(selectedKey, true); },
+      zoomToKey(key) { selectedPartIdx = -1; if (lockedKey) unlockFile(true); zoomToKey(key, false); },
+      lockFile,
+      unlockFile,
+      toggleLock() { if (lockedKey) unlockFile(); else lockFile(selectedKey); },
+      isLocked: () => !!lockedKey,
+      getLockedKey: () => lockedKey,
+      getLockedFocusLine: () => lockedFocusLine,
+      scrollLockedBy: (delta) => { if (lockedKey) scrollCardBy(lockedKey, delta); },
+      scrollLockedToLine,
+      hideContextMenu,
+      isContextMenuOpen: () => !!$('cbContextMenu')?.classList.contains('is-open'),
+      openContextMenuForSelected() {
+        const cr = cardRects.find((c) => c.key === (lockedKey || selectedKey));
+        const wrap = getWrap();
+        if (!cr || !wrap) return;
+        const r = wrap.getBoundingClientRect();
+        openContextMenuAt(r.left + r.width * 0.5, r.top + r.height * 0.48, cr.key, getScrolledLineForKey(cr.key));
+      },
+      openLockedInMonaco() {
+        const k = lockedKey || selectedKey;
+        const n = resolveNode(k);
+        if (!n) return;
+        if (n.isDbNode) openFileInMonaco(n.dbNode.schemaFile, n.dbNode.schemaLine, true);
+        else openFileInMonaco(n.file.path, getScrolledLineForKey(k), true);
+      },
+      toggleDemoDb() {
+        showDemoDb = !showDemoDb;
+        $('cbDemoDbBtn')?.classList.toggle('active', showDemoDb);
+        layoutCards();
+        renderKpisAndBars();
+        if (!lockedKey) fitAll(false);
+      },
       toggleDataPaths() { showDataPaths = !showDataPaths; $('cbDataPathsBtn')?.classList.toggle('active', showDataPaths); },
       toggleLinkedList() { linkedListMode = !linkedListMode; $('cbLinkedListBtn')?.classList.toggle('active', linkedListMode); },
       toggleTilt() { tiltMode = !tiltMode; if (!tiltMode) { tiltX = 0; tiltY = 0; } $('cbTiltBtn')?.classList.toggle('active', tiltMode); },
@@ -5977,20 +7552,28 @@
         $('cbFilterFnBtn')?.classList.toggle('active', fnOnlyFilter);
         renderInspector();
       },
-      clearSelection() { selectedFileIdx = -1; selectedPartIdx = -1; renderInspector(); },
-      getSelected() { return { file: scanIndex.files[selectedFileIdx] || null, part: (selectedFileIdx >= 0 && selectedPartIdx >= 0) ? scanIndex.files[selectedFileIdx].parts[selectedPartIdx] : null }; },
-      getMode() { return mode; },
+      clearSelection() { unlockFile(true); selectedKey = ''; selectedPartIdx = -1; renderInspector(); },
+      getSelected() {
+        const n = resolveNode(selectedKey);
+        if (!n) return { file: null, dbNode: null, part: null, line: 1 };
+        const part = (!n.isDbNode && selectedPartIdx >= 0) ? n.file.parts[selectedPartIdx] : null;
+        return { file: n.file, dbNode: n.dbNode, part, line: getScrolledLineForKey(n.key) };
+      },
+      openDbTableInWall4,
+      getMode: () => mode,
       exportGraphJson() {
         const payload = JSON.stringify({
           project: state.projectName,
           generatedUtc: new Date().toISOString(),
           files: scanIndex.files,
           edges: scanIndex.edges,
+          dbEdges: scanIndex.dbEdges,
+          demoDbTables: scanIndex.dbTableNodes,
           layers: scanIndex.layers,
           tables: scanIndex.tables,
         }, null, 2);
         downloadBlob(`${state.projectName.replace(/[^A-Za-z0-9_-]+/g, '_')}_codebrowse_graph.json`, payload, 'application/json');
-        toast('Exported CodeBrowse 3D architecture graph JSON.');
+        toast('Exported CodeBrowse 3D architecture + Demo DB graph JSON.');
       },
     };
   })();
@@ -6315,6 +7898,24 @@
         e.preventDefault();
         scanWorkspace(false);
         saveStateNow(false);
+      } else if (state.activeWall === 'flow') {
+        if (e.key === 'Escape') {
+          if (codeBrowseApi.isContextMenuOpen()) { e.preventDefault(); codeBrowseApi.hideContextMenu(); return; }
+          if (codeBrowseApi.isLocked()) { e.preventDefault(); codeBrowseApi.unlockFile(); return; }
+        }
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
+        const typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || !!(e.target && e.target.isContentEditable);
+        if (!typing && !e.ctrlKey && !e.altKey && !e.metaKey) {
+          if (e.key === 'l' || e.key === 'L') {
+            e.preventDefault();
+            codeBrowseApi.toggleLock();
+          } else if (codeBrowseApi.isLocked()) {
+            if (e.key === 'ArrowDown') { e.preventDefault(); codeBrowseApi.scrollLockedBy(1); }
+            else if (e.key === 'ArrowUp') { e.preventDefault(); codeBrowseApi.scrollLockedBy(-1); }
+            else if (e.key === 'PageDown') { e.preventDefault(); codeBrowseApi.scrollLockedBy(8); }
+            else if (e.key === 'PageUp') { e.preventDefault(); codeBrowseApi.scrollLockedBy(-8); }
+          }
+        }
       }
     });
 
@@ -6337,6 +7938,15 @@
     $('cbZoomInBtn')?.addEventListener('click', () => codeBrowseApi.stepZoom(1.22));
     $('cbZoomOutBtn')?.addEventListener('click', () => codeBrowseApi.stepZoom(0.82));
     $('cbCodeZoomBtn')?.addEventListener('click', () => codeBrowseApi.codeZoomSelected());
+    $('cbLockFileBtn')?.addEventListener('click', () => codeBrowseApi.toggleLock());
+    $('cbInspLockBtn')?.addEventListener('click', () => codeBrowseApi.toggleLock());
+    $('cbDemoDbBtn')?.addEventListener('click', () => codeBrowseApi.toggleDemoDb());
+    $('cbLockOpenMonacoBtn')?.addEventListener('click', () => codeBrowseApi.openLockedInMonaco());
+    $('cbUnlockBannerBtn')?.addEventListener('click', () => codeBrowseApi.unlockFile());
+    $('cbQueryDbBtn')?.addEventListener('click', () => {
+      const sel = codeBrowseApi.getSelected();
+      if (sel.dbNode) codeBrowseApi.openDbTableInWall4(sel.dbNode.tableName);
+    });
     $('cbLinkedListBtn')?.addEventListener('click', () => codeBrowseApi.toggleLinkedList());
     $('cbDataPathsBtn')?.addEventListener('click', () => codeBrowseApi.toggleDataPaths());
     $('cbTiltBtn')?.addEventListener('click', () => codeBrowseApi.toggleTilt());
@@ -6344,22 +7954,36 @@
     $('cbFilterAllBtn')?.addEventListener('click', () => codeBrowseApi.setFnOnly(false));
     $('cbFilterFnBtn')?.addEventListener('click', () => codeBrowseApi.setFnOnly(true));
     $('cbClearSelBtn')?.addEventListener('click', () => codeBrowseApi.clearSelection());
-    $('cbJumpFileSelect')?.addEventListener('change', (e) => codeBrowseApi.zoomToFile(parseInt(e.target.value, 10)));
-    $('cbZoomToFileBtn')?.addEventListener('click', () => codeBrowseApi.zoomToFile(parseInt($('cbJumpFileSelect').value, 10)));
+    $('cbJumpFileSelect')?.addEventListener('change', (e) => codeBrowseApi.zoomToKey(e.target.value));
+    $('cbZoomToFileBtn')?.addEventListener('click', () => codeBrowseApi.zoomToKey($('cbJumpFileSelect').value));
     $('cbReadCode3dBtn')?.addEventListener('click', () => {
       const sel = codeBrowseApi.getSelected();
+      if (sel.dbNode) {
+        const s = Math.max(1, (sel.dbNode.schemaLine || 1) - 1);
+        const en = s + 22;
+        pinFileTo3d(sel.dbNode.schemaFile, s, en, [sel.dbNode.schemaLine || 1]);
+        flipToWall('arch');
+        setTimeout(() => codeWallApi.punchFlip(), 320);
+        toast(`Projected ${sel.dbNode.tableName} schema (${sel.dbNode.schemaFile} L${s}–L${en}) onto 3D code slab.`);
+        return;
+      }
       if (!sel.file) return;
-      const s = sel.part ? Math.max(1, sel.part.start - 2) : 1;
-      const en = sel.part ? Math.max(s + 16, Math.min(sel.file.lines, sel.part.end + 2)) : Math.min(26, sel.file.lines);
-      pinFileTo3d(sel.file.path, s, en, sel.part ? [sel.part.start] : []);
+      const focusLn = sel.part ? sel.part.start : (sel.line || 1);
+      const s = sel.part ? Math.max(1, sel.part.start - 2) : Math.max(1, focusLn - 4);
+      const en = sel.part ? Math.max(s + 16, Math.min(sel.file.lines, sel.part.end + 2)) : Math.min(sel.file.lines, s + 24);
+      pinFileTo3d(sel.file.path, s, en, [focusLn]);
       flipToWall('arch');
       setTimeout(() => codeWallApi.punchFlip(), 320);
       toast(`Projected ${sel.file.name} (L${s}–L${en}) onto Three.js 3D code slab.`);
     });
     $('cbShowFullFileBtn')?.addEventListener('click', () => {
       const sel = codeBrowseApi.getSelected();
+      if (sel.dbNode) {
+        openFileInMonaco(sel.dbNode.schemaFile, sel.dbNode.schemaLine || 1, true);
+        return;
+      }
       if (!sel.file) return;
-      openFileInMonaco(sel.file.path, sel.part ? sel.part.start : 1, true);
+      openFileInMonaco(sel.file.path, sel.part ? sel.part.start : (sel.line || 1), true);
     });
     $('cbFlipSelectedVarBtn')?.addEventListener('click', () => {
       const sel = codeBrowseApi.getSelected();
@@ -6502,7 +8126,9 @@
     }));
     $('archLoadDemoBtn').addEventListener('click', () => {
       fileHandles.clear();
+      state.demoDb = buildDefaultDemoDb();
       applyLoadedWorkspace('Demo Architecture Stack', buildDemoFiles(), 'demo', 0);
+      updateDemoDbBadge();
     });
 
     // Wall 2 Monaco Workbench interactions
@@ -6705,6 +8331,13 @@
       saveStateNow(true);
       toast(`Generated ${path} & projected to 3D wall.`);
     });
+    $('dbResetDemoBtn')?.addEventListener('click', () => {
+      state.demoDb = buildDefaultDemoDb();
+      saveStateNow(true);
+      scanWorkspace(false);
+      runOfflineSqlSandbox();
+      toast('Demo database reset to seeded rows.');
+    });
     $('dbRunSandboxBtn').addEventListener('click', runOfflineSqlSandbox);
     document.querySelectorAll('[data-sql-preset]').forEach((b) => {
       b.addEventListener('click', () => { $('dbSandboxSql').value = b.dataset.sqlPreset; runOfflineSqlSandbox(); });
@@ -6763,12 +8396,19 @@
         fileCount: Object.keys(state.files).length,
         varCount: scanIndex.variables.length,
         tableCount: scanIndex.tables.length,
+        dbTableCount: (scanIndex.dbTableNodes || []).length,
+        dbEdgeCount: (scanIndex.dbEdges || []).length,
+        lineFlowCount: Array.from((scanIndex.lineFlows || new Map()).values()).reduce((acc, arr) => acc + arr.length, 0),
+        lineFlowCategories: Array.from(new Set(Array.from((scanIndex.lineFlows || new Map()).values()).flat().map((x) => x.category))).sort(),
+        lineFlowKinds: Array.from(new Set(Array.from((scanIndex.lineFlows || new Map()).values()).flat().map((x) => x.kind))).sort(),
         edgeCount: scanIndex.edges.length,
         layerCount: scanIndex.layers.length,
         historyCount: state.flipHistory.length,
         target3d: { ...state.target3d },
         slabFlipped: codeWallApi.isFlipped(),
         codeBrowseMode: codeBrowseApi.getMode(),
+        lockedKey: codeBrowseApi.getLockedKey(),
+        lockedFocusLine: codeBrowseApi.getLockedFocusLine(),
         cubeOpen: cubeController.isOpen(),
         cubeFacing: cubeController.getFacingWall(),
       }),

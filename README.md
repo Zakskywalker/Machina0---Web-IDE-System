@@ -41,16 +41,33 @@ Switch between all **4 interactive panels** using the topbar tabs, single-wall *
 - Automatically receives the **active opened folder** from any wall (no re-upload needed; use `Sync Active Folder` anytime).
 - 6-KPI header strip: **Files Mapped**, **Total LOC**, **Linked Code Parts**, **Connection Paths**, **Security Controls**, and **High-Risk Alerts**.
 - Multi-language span & dependency scanner supporting PHP, Kotlin, Java, JavaScript/TypeScript, Rust, Python, C#, PowerShell, Bash, HTML (`<section id="...">`), CSS, `.env`, and SQL (`CREATE TABLE`).
-- **`CodeBrowse` view**: widescreen horizontal architectural layer bands containing live syntax-colored vertical code cards with adaptive LOD (`Highlights Preview` → `Full Source Code` on zoom / `Code Zoom`), inner `fn` / `class` / `section` highlight bands, `Shift+scroll` inside card lines, glowing curved Bezier `Data Paths` with edge port pins & animated pulses, `Linked List` chain overlay, and `3D Tilt` (`Shift` / right-drag).
-- **`Original` view**: interactive 3D orbiting node topology graph.
-- Right-hand **Code & Node Inspector**: `Jump & Zoom to File`, `Zoom to File`, `Read Code (3D)`, `Show Full File` (opens in Monaco), `Flip Var`, numbered `Functions & Sections` (`ALL` / `fn only`), clickable `Outgoing Connections` & `Incoming Callers`, and short content digest (`SHA:...`).
+- **`CodeBrowse` view**: widescreen horizontal architectural layer bands containing live syntax-colored vertical code cards with adaptive LOD (`Highlights Preview` → `Full Source Code` on zoom / `Code Zoom`), inner `fn` / `class` / `section` highlight bands, glowing curved Bezier `Data Paths` with edge port pins & animated pulses, `Linked List` chain overlay, and `3D Tilt` (`Shift` / right-drag).
+- **Single-File Lock & Scroll Trace (`🔒 Lock File` / `L` / double-click card)**:
+  - Locks focus onto a single file card with an active reading playhead band, right-edge mini vertical scrollbar, and floating top status banner (`Open Monaco @ Line`, `Unlock (Esc)`).
+  - Plain mouse wheel (or `↑` / `↓` / `PgUp` / `PgDn`) scrolls line-by-line without holding `Shift`.
+  - Bezier curves stay anchored to each visible source line's live Y-coordinate as you scroll, auto-scrolling destination file cards to highlight the exact target line, pulsing a neon halo around the endpoint card, showing floating `↳ label :L#` badges, listing active flows in the Inspector, and surfacing clickable **off-screen edge beacons** when targets sit outside the viewport.
+- **5-Color Call vs. Data-Flow Legend**:
+  - **Emerald (`#34d399`)** — External function / method calls (`fn call`, round pins/packets)
+  - **Electric Violet (`#c084fc`)** — Local same-file calls (`local call`, right-margin return arcs with `↑L#`/`↓L#` off-window indicators)
+  - **Sky Cyan (`#38bdf8`)** — Imports / requires / includes (`import`, dashed curves)
+  - **Amber Gold (`#ffb86c`)** — Data reads (`data read / DB`: SQL `SELECT`/`JOIN`, `.env` reads, `openField`/`blindIndex`, thick ribbons with diamond pins/packets)
+  - **Coral-Rose (`#ff6b9d`)** — Data writes (`data write`: SQL `INSERT`/`UPDATE`/`DELETE`, `sealField`, thick ribbons with diamond pins/packets)
+- **Right-Click Context Menu → Open in Monaco at Scrolled Line**:
+  - Quick right-click on any file or Demo DB card opens a context menu displaying the exact hovered/scrolled line (`✎ Open in Monaco at Line N`, `Lock / Unlock File`, `Pin Scrolled Lines to 3D Slab`, `Flip Variable on Line`, or `Query Table in DB Panel`).
+  - `Shift + Right-Click` jumps straight into Monaco at that exact line; right-drag continues to tilt the 3D wall.
+- **Live Demo Database Tier (`🗄 Demo DB`)**: renders glowing amber table cards directly inside CodeBrowse 3D (and diamond nodes in `Original` orbital view) linked by `SELECT` (amber) and `INSERT`/`UPDATE`/`DELETE` (coral-rose) ribbons from the exact source lines querying them.
+- **`Original` view**: interactive 3D orbiting node topology graph including Demo DB diamond nodes.
+- Right-hand **Code & Node Inspector**: `Jump & Zoom to File` (files & Demo DB tables), `Zoom`, `Lock & Scroll`, `3D Slab`, `<> Monaco` (opens at the scrolled line or table schema), `Query DB` (for table cards), `Flip Var`, numbered `Functions & Sections` (`ALL` / `fn only`), live **Active Scrolled Flows**, clickable `Outgoing Connections` & `Incoming Callers`, and short content digest (`SHA:...`).
 - Bottom progress bar charts (**Architectural Layers** and **Languages by Lines of Code**) plus **Graph JSON** export.
 
 ### Wall 4 — Database Connection & Schema Studio
 - Multi-driver profile manager (`MySQL / MariaDB PDO`, `PostgreSQL`, `SQLite`, `SQL Server`, `Custom HTTP / PHP Bridge`).
 - Parameterized config snippet generator (`PHP PDO`, `.env`, `Python`, `Node.js`, `C# .NET`) using environment variable placeholders.
 - Auto-discovers `CREATE TABLE` schemas (tagging `PQENC:v1`, `PQBIDX:v1`, and `Argon2id` column annotations) and DB config variables from the scanned folder.
-- Built-in offline schema sandbox (`SHOW TABLES;`, `DESCRIBE <Table>;`, `SHOW ENCRYPTED COLUMNS;`) plus optional HTTP health-bridge tester.
+- **Live In-Browser Demo Database & SQL Sandbox**: pre-seeded with synthetic tables (`Users`, `Login_Attempts`, `Tech_Platform_Projects`, `Audit_Events`) plus auto-synthesized demo rows for custom scanned `.sql` `CREATE TABLE` definitions. Persisted in `localStorage` with one-click **`Reset DB`**.
+  - Supports `SELECT ... FROM <Table> [WHERE col=val] [LIMIT n];`, `SELECT COUNT(*) FROM <Table>;`, `INSERT INTO <Table> (cols) VALUES (vals);`, `SHOW TABLES;`, `DESCRIBE <Table>;`, and `SHOW ENCRYPTED COLUMNS;`, plus quick preset buttons and direct jump to CodeBrowse DB data flows.
+  - Inserts immediately update `localStorage` and refresh CodeBrowse 3D table card row counts.
+  - Optional HTTP health-bridge tester for remote endpoints.
 
 ### Synced Variable Location Flipper (Wall 1 & Wall 2)
 6 relocation operations with live before/after diff preview, **Undo (Flip Back)** history stack, automatic `localStorage` caching (`zm_arch_flip_v1:workspace`), and automatic 3D slab flip animation:
@@ -75,6 +92,10 @@ Switch between all **4 interactive panels** using the topbar tabs, single-wall *
 | `1`–`4` *(in Cube View)* | Spin directly to face 1–4 |
 | `Enter` or Click Front Face *(in Cube View)* | Expand facing panel to full size |
 | `Esc` *(in Cube View)* | Exit Cube View |
+| `L` *(in CodeBrowse 3D)* | Lock / unlock selected file for single-file scroll tracing |
+| `↑` / `↓` / `PgUp` / `PgDn` *(when Locked)* | Scroll locked file card 1 line or 8 lines and update live endpoint flows |
+| `Esc` *(in CodeBrowse 3D)* | Close right-click menu or unlock locked file |
+| `Right-Click` / `Shift + Right-Click` *(CodeBrowse)* | Open context menu at hovered/scrolled line, or jump straight into Monaco at that line |
 | `Ctrl + S` / `Cmd + S` | Rescan workspace and save edits to `localStorage` |
 
 ---
