@@ -11,6 +11,7 @@
 (function () {
   if (window.VisIdeFlowchartPanel) return;
 
+  const THREE_LOCAL = './vendor/three/three.module.js';
   const THREE_CDN = 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
   const MAX_IMPORT_BYTES = 1024 * 1024; // 1 MB JSON import cap
   const MAX_GRAPH_NODES = 250;
@@ -1215,7 +1216,12 @@
     }
 
     async _initThree() {
-      const THREE = await import(THREE_CDN);
+      let THREE;
+      try {
+        THREE = await import(THREE_LOCAL);
+      } catch {
+        THREE = await import(THREE_CDN);
+      }
       this.THREE = THREE;
       this.threeLoaded = true;
       const stage = document.getElementById('fc3d-stage');
@@ -1449,9 +1455,12 @@
         <div style="margin-bottom:6px;"><strong style="color:#fff;">${escapeHtml(node.label)}</strong></div>
         <div style="margin-bottom:6px;"><span class="fc3d-pill" style="color:${meta.color};border-color:${meta.color};">${escapeHtml(meta.iso)}</span></div>
         <div style="color:#b8c5d2;margin-bottom:8px;">${escapeHtml(node.detail || 'No additional notes.')}</div>
-        ${node.file ? `<div style="font-family:monospace;color:#48DA9B;font-size:11px;">Source: ${escapeHtml(node.file)}</div>` : ''}
+        ${node.file ? `<div style="font-family:monospace;color:#48DA9B;font-size:11px;margin-bottom:8px;">Source: ${escapeHtml(node.file)}</div><button type="button" id="fc3d-jump-source" class="fc3d-btn primary" style="width:100%;">Jump to Source in Monaco &rarr;</button>` : ''}
       `;
-      if (this.onNodeSelect) this.onNodeSelect(node);
+      const jumpBtn = document.getElementById('fc3d-jump-source');
+      if (jumpBtn && this.onNodeSelect) {
+        jumpBtn.onclick = () => this.onNodeSelect(node);
+      }
     }
   }
 

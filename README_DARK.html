@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Machina0 / Vis_IDE — Dark Engineering Manual</title>
+  <style>
+    :root {
+      --bg: #080b0f;
+      --surface: #11171f;
+      --surface-2: #17202b;
+      --border: #253342;
+      --accent: #48DA9B;
+      --cyan: #4cc2ff;
+      --purple: #b0a0ff;
+      --amber: #f0b429;
+      --pink: #ff6b8a;
+      --text: #e6edf3;
+      --muted: #93a1b1;
+      --mono: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top right, rgba(72,218,155,0.08), transparent 45%), var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.65;
+    }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 34px 24px 80px; }
+    header {
+      background: linear-gradient(135deg, var(--surface), #0b1016);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 12px;
+      padding: 26px 28px;
+      margin-bottom: 28px;
+    }
+    header h1 { margin: 0 0 8px; font-size: 1.8rem; color: #fff; }
+    header p { margin: 0 0 14px; color: var(--muted); }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; }
+    .badge {
+      font-family: var(--mono); font-size: 0.75rem; padding: 3px 9px; border-radius: 999px;
+      background: rgba(72,218,155,0.12); color: var(--accent); border: 1px solid rgba(72,218,155,0.4);
+    }
+    h2 {
+      font-family: var(--mono); color: var(--accent); font-size: 1.3rem;
+      border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-top: 36px;
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; margin: 16px 0; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px;
+    }
+    .card h3 { margin: 0 0 6px; font-size: 1.02rem; }
+    .card p { margin: 0; color: var(--muted); font-size: 0.9rem; }
+    code {
+      font-family: var(--mono); font-size: 0.85em; background: var(--surface-2);
+      color: #9ff8d5; padding: 2px 6px; border-radius: 4px;
+    }
+    pre {
+      background: #0a0e14; border: 1px solid var(--border); border-radius: 8px;
+      padding: 14px 16px; overflow-x: auto; font-family: var(--mono); font-size: 0.83rem; color: #d6e4de;
+    }
+    table { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--border); font-size: 0.9rem; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+    th { background: var(--surface-2); color: var(--accent); font-family: var(--mono); font-size: 0.78rem; text-transform: uppercase; }
+    a { color: var(--accent); }
+    footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--border); color: var(--muted); font-family: var(--mono); font-size: 0.78rem; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>&gt;_ Machina0 / Vis_IDE — 6-Wall 3D Flip-Board IDE</h1>
+      <p>Self-hosted Monaco Editor, Three.js ISO 5807 System Flowcharting, Variable Data-Route Tracing, VPS MySQL Cloud Backups, and Auto-Loaded Unit / Automation / Security Testing.</p>
+      <div class="badges">
+        <span class="badge">6-Wall 3D Flip-Board</span>
+        <span class="badge">Self-Hosted Monaco 0.52.2</span>
+        <span class="badge">Self-Hosted Three.js r170</span>
+        <span class="badge">ISO 5807 Auto-Flowchart</span>
+        <span class="badge">Variable Data-Route Tracer</span>
+        <span class="badge">Unit &amp; Security Analytics</span>
+      </div>
+    </header>
+
+    <h2>01. The 6 Native 3D Flip-Walls</h2>
+    <div class="grid">
+      <div class="card" style="border-top:3px solid var(--accent);">
+        <h3>1. Architecture</h3>
+        <p>Editable dark architecture guide, Three.js rotating code slab, deployment checklist, and variable flipper.</p>
+      </div>
+      <div class="card" style="border-top:3px solid var(--purple);">
+        <h3>2. Monaco IDE</h3>
+        <p>VS Code Monaco editor loading from local <code>vendor/monaco/vs/</code> first, with CDN and built-in offline editor fallback.</p>
+      </div>
+      <div class="card" style="border-top:3px solid var(--cyan);">
+        <h3>3. CodeBrowse 3D</h3>
+        <p>Interactive 3D file cards, dependency paths, scroll-locked trace inspection, and right-click jump-to-line.</p>
+      </div>
+      <div class="card" style="border-top:3px solid var(--amber);">
+        <h3>4. DB Panel</h3>
+        <p>Database connection profiles, SQL schema table browser, in-browser query sandbox, and AES-GCM secret lock.</p>
+      </div>
+      <div class="card" style="border-top:3px solid #2dd4bf;">
+        <h3>5. Flowchart 3D (ISO 5807)</h3>
+        <p>Auto-generates 3D ISO 5807 system flowcharts (Terminator, Process, Decision, Data I/O, Database Cylinder), traces variables across files, and jumps straight to Monaco <code>file:line</code>.</p>
+      </div>
+      <div class="card" style="border-top:3px solid var(--pink);">
+        <h3>6. Testing (Auto-Loaded)</h3>
+        <p>Automatically scans open project files for security flaws &amp; test specs, runs stored unit/automation assertions, and graphs pass-rate trends over time.</p>
+      </div>
+    </div>
+
+    <h2>02. Editor &amp; Source Code Resilience (No Single Point of Failure)</h2>
+    <table>
+      <thead><tr><th>Layer</th><th>Primary Source</th><th>Automatic Fallback</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Monaco Editor</strong></td><td>Local <code>vendor/monaco/vs/loader.js</code></td><td>jsDelivr CDN &rarr; Built-in <code>#fallbackEditor</code> (zero source loss)</td></tr>
+        <tr><td><strong>Three.js Engine</strong></td><td>Local <code>vendor/three/three.module.js</code></td><td>jsDelivr CDN</td></tr>
+        <tr><td><strong>Project Source &amp; Tests</strong></td><td>VPS MySQL Backup (<code>api_projects.php</code>)</td><td>Browser <code>localStorage</code> + JSON export</td></tr>
+      </tbody>
+    </table>
+
+    <h2>03. Using Variable Data-Route Search &amp; Cross-Wall Jump</h2>
+    <ol>
+      <li>Flip to <strong>Wall 5 (Flowchart 3D)</strong> using the topbar or <code>Alt+Right</code>.</li>
+      <li>In <strong>Variable &amp; Data Route Search</strong>, type or select any auto-discovered variable (e.g. <code>$userId</code>, <code>$pdo</code>, <code>$sealed</code>) and click <strong>Trace Route</strong>.</li>
+      <li>Inspect the 3D lifecycle hops (Input &rarr; Guard/Decision &rarr; Transform &rarr; DB Read/Write &rarr; Output/Crypto).</li>
+      <li>Click any 3D node or trail item, then click <strong>Jump to Source in Monaco &rarr;</strong> to flip directly to <strong>Wall 2</strong> at that exact <code>file:line</code>.</li>
+    </ol>
+
+    <h2>04. Keyboard Shortcuts &amp; Cloud Sync</h2>
+    <pre><code>Alt + Left / Right   Flip smoothly between all 6 3D walls
+Alt + C              Toggle 3D Cube Overview Controller
+Save VPS / Load VPS  Persist project files, tests &amp; flowchart to MySQL (vis_ide_projects)</code></pre>
+
+    <footer>
+      Machina0 / Vis_IDE • Self-Contained Dark Engineering Manual • <a href="index.html">Return to Vis_IDE</a>
+    </footer>
+  </div>
+</body>
+</html>

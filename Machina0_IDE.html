@@ -1991,6 +1991,9 @@
   </nav>
 
   <div class="topbar-actions">
+    <button type="button" id="vpsSaveBtn" class="btn is-sm is-primary" title="Save project &amp; tests to VPS MySQL backup">&#9729; Save VPS</button>
+    <button type="button" id="vpsLoadBtn" class="btn is-sm" title="Load project snapshot from VPS MySQL">&#8635; Load VPS</button>
+    <a href="README_DARK.html" target="_blank" rel="noopener" class="btn is-sm" title="Open Dark-Mode IDE Manual" style="text-decoration:none;">&#128214; Docs</a>
     <button type="button" id="cubeModeBtn" class="btn is-sm is-sky" aria-pressed="false" title="Toggle 3D Geometric Cube Flip Controller (Alt+C)">&#9635; Cube View</button>
     <button type="button" id="flipPrevBtn" class="btn is-sm" title="Flip wall backward (Alt+Left)">&#8634; <span class="hide-sm">Flip</span></button>
     <button type="button" id="flipNextBtn" class="btn is-sm is-primary" title="Flip wall forward like SMB3 fortress gate (Alt+Right)">&#8635; Flip Next</button>
@@ -5002,18 +5005,21 @@
     };
   })();
 
-  /* ---------------- MONACO EDITOR LOADER (WITH INSTANT OFFLINE FALLBACK) ---------------- */
+  /* ---------------- MONACO EDITOR LOADER (LOCAL VENDOR FIRST -> CDN -> OFFLINE FALLBACK) ---------------- */
   let monacoLoading = false;
-  function ensureMonacoLoaded() {
-    if (monacoEditor || monacoLoading) return;
+  function ensureMonacoLoaded(useCdnFallback = false) {
+    if (monacoEditor || (monacoLoading && !useCdnFallback)) return;
     monacoLoading = true;
+    const baseVs = useCdnFallback
+      ? 'https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/vs'
+      : 'vendor/monaco/vs';
     const script = document.createElement('script');
-    script.src = 'https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/vs/loader.js';
+    script.src = baseVs + '/loader.js';
     script.async = true;
     script.onload = () => {
       if (typeof window.require !== 'function') return;
       try {
-        window.require.config({ paths: { vs: 'https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/vs' } });
+        window.require.config({ paths: { vs: baseVs } });
         window.require(['vs/editor/editor.main'], (monaco) => {
           monacoApi = monaco;
           monaco.editor.defineTheme('zm-quantum-dark', {
@@ -5070,6 +5076,10 @@
       }
     };
     script.onerror = () => {
+      if (!useCdnFallback) {
+        ensureMonacoLoaded(true);
+        return;
+      }
       if ($('statusEngine')) $('statusEngine').textContent = 'Engine: Offline Built-in';
       pushLog('Monaco CDN unreachable — running built-in offline editor.', 'warn');
     };
@@ -8465,6 +8475,7 @@
       codeBrowseApi,
       loadVirtualFolder: (name, filesMap) => applyLoadedWorkspace(name, filesMap, 'import', 0),
       getProjectFiles: () => ({ projectName: state.projectName, files: state.files, activeFile: state.activeFile }),
+      openFileInMonaco,
     };
   });
 })();
@@ -8474,18 +8485,90 @@
   window.addEventListener('DOMContentLoaded', () => {
     const fcMount = document.getElementById('wallFlowchartMount');
     const testMount = document.getElementById('wallTestingMount');
-    if (!window.VisIdeFlowchartPanel || (!fcMount && !testMount)) return;
-    const panel = new window.VisIdeFlowchartPanel({
-      flowchartMount: fcMount,
-      testingMount: testMount,
-      getProjectState: () => (window.__archFlipStudio && window.__archFlipStudio.getProjectFiles ? window.__archFlipStudio.getProjectFiles() : null),
-    });
-    window.addEventListener('vis-ide:wall-changed', (ev) => {
-      const w = ev.detail && ev.detail.wall;
-      if (w === 'flowchart') setTimeout(() => panel.activateFlowchartWall(), 120);
-      else if (w === 'testing') setTimeout(() => panel.activateTestingWall(), 120);
-      else panel.deactivateWalls();
-    });
+    if (window.VisIdeFlowchartPanel && (fcMount || testMount)) {
+      const panel = new window.VisIdeFlowchartPanel({
+        flowchartMount: fcMount,
+        testingMount: testMount,
+        getProjectState: () => (window.__archFlipStudio && window.__archFlipStudio.getProjectFiles ? window.__archFlipStudio.getProjectFiles() : null),
+        onNodeSelect: (node) => {
+          if (!node || !node.file || !window.__archFlipStudio || !window.__archFlipStudio.openFileInMonaco) return;
+          const parts = String(node.file).split(':');
+          const filePath = parts[0];
+          const lineNum = parts[1] ? (parseInt(parts[1], 10) || 1) : 1;
+          window.__archFlipStudio.openFileInMonaco(filePath, lineNum, true);
+        },
+      });
+      window.addEventListener('vis-ide:wall-changed', (ev) => {
+        const w = ev.detail && ev.detail.wall;
+        if (w === 'flowchart') setTimeout(() => panel.activateFlowchartWall(), 120);
+        else if (w === 'testing') setTimeout(() => panel.activateTestingWall(), 120);
+        else panel.deactivateWalls();
+      });
+      window.__visIdePanel = panel;
+    }
+
+    // VPS MySQL Cloud Project & Test Suite Backup Controls
+    const saveBtn = document.getElementById('vpsSaveBtn');
+    const loadBtn = document.getElementById('vpsLoadBtn');
+    let cachedCsrf = '';
+
+    async function fetchVpsList() {
+      const res = await fetch('api_projects.php?action=list', { credentials: 'same-origin' });
+      const data = await res.json();
+      if (data && data.csrf_token) cachedCsrf = data.csrf_token;
+      return data;
+    }
+
+    if (saveBtn) {
+      saveBtn.addEventListener('click', async () => {
+        try {
+          if (!cachedCsrf) await fetchVpsList();
+          const ps = window.__archFlipStudio?.getProjectFiles?.();
+          if (!ps) return;
+          const tests = window.__visIdePanel ? window.__visIdePanel._loadStoredTests() : null;
+          const flowchart = window.__visIdePanel ? window.__visIdePanel.graph : null;
+          const res = await fetch('api_projects.php?action=save', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': cachedCsrf },
+            body: JSON.stringify({ project_name: ps.projectName, files: ps.files, tests, flowchart }),
+          });
+          const data = await res.json();
+          alert(data.ok ? `Saved "${data.saved}" (${Math.round((data.bytes || 0) / 1024)} KB) to VPS MySQL backup!` : ('VPS Save failed: ' + (data.error || 'Unknown')));
+        } catch (err) {
+          alert('VPS MySQL Save is only available when hosted on the VPS Gateway.');
+        }
+      });
+    }
+
+    if (loadBtn) {
+      loadBtn.addEventListener('click', async () => {
+        try {
+          const list = await fetchVpsList();
+          if (!list.ok || !list.projects?.length) {
+            alert('No saved VPS snapshots found for your account yet. Click "Save VPS" first!');
+            return;
+          }
+          const names = list.projects.map((p, i) => `${i + 1}. ${p.project_name} (${p.updated_at})`).join('\n');
+          const pick = prompt(`Saved VPS Projects:\n${names}\n\nEnter the number to load:`, '1');
+          const idx = parseInt(String(pick || ''), 10) - 1;
+          if (isNaN(idx) || !list.projects[idx]) return;
+          const targetName = list.projects[idx].project_name;
+          const res = await fetch('api_projects.php?action=load&name=' + encodeURIComponent(targetName), { credentials: 'same-origin' });
+          const data = await res.json();
+          if (data.ok && data.project && window.__archFlipStudio?.loadVirtualFolder) {
+            window.__archFlipStudio.loadVirtualFolder(data.project.project_name, data.project.files);
+            if (data.project.tests && window.__visIdePanel) {
+              window.__visIdePanel._saveStoredTests(data.project.tests);
+              window.__visIdePanel._renderSavedTests();
+            }
+            alert(`Loaded "${data.project.project_name}" from VPS MySQL backup!`);
+          }
+        } catch (err) {
+          alert('VPS MySQL Load is only available when hosted on the VPS Gateway.');
+        }
+      });
+    }
   });
 </script>
 </body>
