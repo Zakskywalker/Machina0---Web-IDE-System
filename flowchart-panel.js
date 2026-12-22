@@ -620,31 +620,6 @@
       if (runTestsBtn) {
         runTestsBtn.onclick = () => this.runBuiltInTests();
       }
-
-      const varForm = q('fc3d-var-form');
-      if (varForm) {
-        varForm.onsubmit = (e) => {
-          e.preventDefault();
-          this.traceVariable(q('fc3d-var-input').value);
-        };
-      }
-      const varClear = q('fc3d-var-clear');
-      if (varClear) {
-        varClear.onclick = () => {
-          q('fc3d-var-input').value = '';
-          const trail = q('fc3d-var-trail');
-          if (trail) trail.innerHTML = '';
-          this.mode = 'auto';
-          q('fc3d-mode-auto').classList.add('primary');
-          q('fc3d-mode-standalone').classList.remove('primary');
-          this.syncFromProject(true);
-        };
-      }
-
-      const runTestsBtn = q('fc3d-run-tests');
-      if (runTestsBtn) {
-        runTestsBtn.onclick = () => this.runBuiltInTests();
-      }
       const expTestsBtn = q('fc3d-export-tests');
       if (expTestsBtn) {
         expTestsBtn.onclick = () => {
