@@ -1,0 +1,875 @@
+/**
+ * Three.js ISO 5807 System Flowchart Panel (v1.0)
+ * Shared module for VPS /Vis_IDE/ and ResumeSite tech_platform.php
+ *
+ * Features:
+ *   - True ISO 5807 standard 3D shapes (Terminator, Process, Decision, Data I/O, Database Cylinder)
+ *   - Auto-generates system flowcharts live from open IDE project files (PHP/JS/TS/SQL/Python/HTML)
+ *   - Standalone Flowchart Mode: open/import JSON, load templates, add nodes/edges, export JSON & Mermaid
+ *   - Interactive 3D Orbit/Zoom + 1-click 2D Top-Down Flat Flowchart Camera toggle
+ */
+(function () {
+  if (window.VisIdeFlowchartPanel) return;
+
+  const THREE_CDN = 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+
+  const SHAPE_META = {
+    terminator: { label: 'Terminator (Start/End)', color: '#48DA9B', hex: 0x48da9b, iso: 'ISO 5807 Start/End' },
+    process:    { label: 'Process (Function/Step)', color: '#4cc2ff', hex: 0x4cc2ff, iso: 'ISO 5807 Process' },
+    decision:   { label: 'Decision (Branch/Guard)', color: '#f0b429', hex: 0xf0b429, iso: 'ISO 5807 Decision' },
+    io:         { label: 'Data / API I/O',          color: '#b388ff', hex: 0xb388ff, iso: 'ISO 5807 Input/Output' },
+    database:   { label: 'Database / Storage',      color: '#2dd4bf', hex: 0x2dd4bf, iso: 'ISO 5807 Direct Storage' },
+  };
+
+  const SAMPLE_TEMPLATES = {
+    gateway_auth: {
+      name: 'VPS Gateway Auth Flow (ISO 5807)',
+      nodes: [
+        { id: 'n1', type: 'terminator', label: 'Client HTTP Request', detail: 'Browser / API Client' },
+        { id: 'n2', type: 'io',         label: 'Nginx auth_request',  detail: 'Subrequest /gateway/verify.php' },
+        { id: 'n3', type: 'decision',   label: 'Session Valid?',      detail: 'Check PHP session cookie' },
+        { id: 'n4', type: 'process',    label: 'Redirect Login Page', detail: '302 -> /gateway/login.php' },
+        { id: 'n5', type: 'decision',   label: 'App Authorized?',     detail: 'Check user_app_permissions' },
+        { id: 'n6', type: 'process',    label: 'Render 403 Error',    detail: 'Per-app Access Denied page' },
+        { id: 'n7', type: 'database',   label: 'gateway_auth MySQL',  detail: 'users, applications, audit' },
+        { id: 'n8', type: 'terminator', label: 'Serve Target App',    detail: '200 OK -> Vis_IDE / M3moria' },
+      ],
+      edges: [
+        { from: 'n1', to: 'n2', label: 'HTTPS' },
+        { from: 'n2', to: 'n3', label: 'verify' },
+        { from: 'n3', to: 'n4', label: 'NO (401)' },
+        { from: 'n3', to: 'n5', label: 'YES' },
+        { from: 'n5', to: 'n6', label: 'NO (403)' },
+        { from: 'n5', to: 'n7', label: 'query' },
+        { from: 'n5', to: 'n8', label: 'YES (200)' },
+      ],
+    },
+    m3moria_med: {
+      name: 'M3moria Medicine Fail-Safe Flow',
+      nodes: [
+        { id: 'm1', type: 'terminator', label: 'Medicine Alert Due',  detail: 'T+0m scheduled trigger' },
+        { id: 'm2', type: 'io',         label: 'Android + Calendar',  detail: 'Exact Alarm + ICS Reminder' },
+        { id: 'm3', type: 'decision',   label: 'Verified Closed?',    detail: 'Explicit dose confirmation' },
+        { id: 'm4', type: 'process',    label: 'Escalate T+5 / T+15', detail: 'Node.js Active Sync push' },
+        { id: 'm5', type: 'database',   label: 'm3moria_alert_sync',  detail: 'MySQL canonical vault state' },
+        { id: 'm6', type: 'terminator', label: 'Dose Logged & Safe',  detail: 'state = verified_closed' },
+      ],
+      edges: [
+        { from: 'm1', to: 'm2', label: 'trigger' },
+        { from: 'm2', to: 'm3', label: 'check' },
+        { from: 'm3', to: 'm4', label: 'NO' },
+        { from: 'm4', to: 'm2', label: 'retry' },
+        { from: 'm3', to: 'm5', label: 'YES' },
+        { from: 'm5', to: 'm6', label: 'done' },
+      ],
+    },
+  };
+
+  /**
+   * Standards-based static parser: converts any open project's files map
+   * ({ "path/file.ext": "code..." }) into an ISO 5807 system flowchart graph.
+   */
+  function parseProjectToFlowchart(projectName, filesMap) {
+    const nodes = [];
+    const edges = [];
+    const entries = Object.entries(filesMap || {});
+    const seenIds = new Set();
+
+    const addNode = (id, type, label, detail, file = '') => {
+      if (seenIds.has(id)) return id;
+      seenIds.add(id);
+      nodes.push({ id, type, label: String(label).slice(0, 28), detail: String(detail || ''), file });
+      return id;
+    };
+
+    const startId = addNode('start', 'terminator', `Start: ${projectName || 'Project'}`, 'Application entry point');
+
+    const ioNodes = [];
+    const decisionNodes = [];
+    const processNodes = [];
+    const dbNodes = [];
+
+    for (const [filePath, rawContent] of entries) {
+      const code = String(rawContent || '');
+      const base = filePath.split('/').pop() || filePath;
+      const lower = filePath.toLowerCase();
+
+      // 1. SQL / Database tables
+      const tblRe = /CREATE\s+TABLE(?:\s+IF\s+NOT\s+EXISTS)?\s+`?([A-Za-z0-9_]+)`?/gi;
+      let m;
+      while ((m = tblRe.exec(code)) !== null && dbNodes.length < 6) {
+        const nid = addNode('db_' + m[1], 'database', `Table: ${m[1]}`, `Schema in ${filePath}`, filePath);
+        dbNodes.push(nid);
+      }
+
+      // 2. HTTP / API / WebSocket / UI Input-Output
+      if (/api|route|endpoint|fetch\(|XMLHttpRequest|WebSocket|POST|GET/i.test(code) && ioNodes.length < 5) {
+        const nid = addNode('io_' + base, 'io', `I/O: ${base}`, `Network / API interface in ${filePath}`, filePath);
+        ioNodes.push(nid);
+      }
+
+      // 3. Auth / Validation / Decision gates
+      if (/require_login|auth_request|verify_csrf|is_admin|password_verify|switch\s*\(|if\s*\(/i.test(code) && decisionNodes.length < 5) {
+        let gateLabel = `Check: ${base}`;
+        if (/require_login|auth_request|password_verify/i.test(code)) gateLabel = `Auth Gate: ${base}`;
+        else if (/verify_csrf/i.test(code)) gateLabel = `CSRF Check: ${base}`;
+        const nid = addNode('dec_' + base, 'decision', gateLabel, `Branch / guard logic in ${filePath}`, filePath);
+        decisionNodes.push(nid);
+      }
+
+      // 4. Functions / Classes / Core Processes
+      const fnRe = /(?:function\s+([A-Za-z0-9_]+)|class\s+([A-Za-z0-9_]+)|def\s+([A-Za-z0-9_]+))/g;
+      let fnCount = 0;
+      while ((m = fnRe.exec(code)) !== null && processNodes.length < 8 && fnCount < 2) {
+        const name = m[1] || m[2] || m[3];
+        if (!name || name.startsWith('_')) continue;
+        const nid = addNode('fn_' + base + '_' + name, 'process', `${name}()`, `Defined in ${filePath}`, filePath);
+        processNodes.push(nid);
+        fnCount++;
+      }
+
+      // Fallback if file is HTML/CSS/etc. with no functions
+      if (fnCount === 0 && !lower.endsWith('.sql') && processNodes.length < 6) {
+        const nid = addNode('mod_' + base, 'process', `Module: ${base}`, `Source file ${filePath}`, filePath);
+        processNodes.push(nid);
+      }
+    }
+
+    // Wire ISO 5807 layered flow: Start -> I/O -> Decisions -> Processes -> Databases -> End
+    const layer1 = ioNodes.length ? ioNodes : (decisionNodes.length ? decisionNodes : processNodes);
+    layer1.forEach((id) => edges.push({ from: startId, to: id, label: 'init' }));
+
+    if (ioNodes.length && decisionNodes.length) {
+      ioNodes.forEach((ioId, idx) => edges.push({ from: ioId, to: decisionNodes[idx % decisionNodes.length], label: 'validate' }));
+    }
+    if (decisionNodes.length && processNodes.length) {
+      decisionNodes.forEach((dId, idx) => edges.push({ from: dId, to: processNodes[idx % processNodes.length], label: 'PASS' }));
+    } else if (ioNodes.length && processNodes.length) {
+      ioNodes.forEach((ioId, idx) => edges.push({ from: ioId, to: processNodes[idx % processNodes.length], label: 'handle' }));
+    }
+    if (processNodes.length && dbNodes.length) {
+      processNodes.forEach((pId, idx) => {
+        if (idx < dbNodes.length || idx % 2 === 0) {
+          edges.push({ from: pId, to: dbNodes[idx % dbNodes.length], label: 'SQL' });
+        }
+      });
+    }
+
+    const endId = addNode('end', 'terminator', 'Response / Output', 'Completed execution cycle');
+    const finalLayer = dbNodes.length ? dbNodes : (processNodes.length ? processNodes : layer1);
+    finalLayer.slice(0, 4).forEach((id) => edges.push({ from: id, to: endId, label: 'return' }));
+
+    return { name: `${projectName || 'Active Project'} — Auto ISO Flowchart`, nodes, edges };
+  }
+
+  /**
+   * Collects prominent variable & data identifiers across all open project files
+   * for autocomplete suggestions in the Variable Route Search form.
+   */
+  function discoverProjectVariables(filesMap) {
+    const counts = new Map();
+    const stop = new Set(['this', 'true', 'false', 'null', 'undefined', 'function', 'return', 'const', 'let', 'var', 'if', 'else', 'for', 'while', 'class', 'new', 'async', 'await', 'try', 'catch', 'import', 'export', 'from', 'string', 'array', 'int', 'bool', 'void']);
+    for (const raw of Object.values(filesMap || {})) {
+      const code = String(raw || '');
+      // PHP $variables
+      for (const m of code.matchAll(/\$[A-Za-z_][A-Za-z0-9_]{1,36}/g)) {
+        const name = m[0];
+        if (name === '$this') continue;
+        counts.set(name, (counts.get(name) || 0) + 1);
+      }
+      // JS/TS/Python declarations (const/let/var name = ...)
+      for (const m of code.matchAll(/\b(?:const|let|var)\s+([A-Za-z_][A-Za-z0-9_]{2,32})\b/g)) {
+        const name = m[1];
+        if (!stop.has(name)) counts.set(name, (counts.get(name) || 0) + 1);
+      }
+    }
+    return Array.from(counts.entries())
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 40)
+      .map(([name]) => name);
+  }
+
+  /**
+   * Traces a variable or data symbol's route across all files in the open project
+   * and generates a chronological/lifecycle ISO 5807 3D data-flow graph.
+   */
+  function traceVariableDataRoute(projectName, filesMap, rawQuery) {
+    const query = String(rawQuery || '').trim();
+    if (!query) return null;
+    const bare = query.replace(/^\$/, '');
+    const esc = bare.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const symRe = new RegExp(`(?:\\$|\\b)${esc}\\b`, 'i');
+
+    const hops = [];
+    for (const [filePath, rawContent] of Object.entries(filesMap || {})) {
+      const lines = String(rawContent || '').split(/\r?\n/);
+      const base = filePath.split('/').pop() || filePath;
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i].trim();
+        if (!line || line.startsWith('//') || line.startsWith('/*') || line.startsWith('*') || line.startsWith('#')) continue;
+        if (!symRe.test(line)) continue;
+
+        let type = 'process';
+        let role = 'transform';
+        let stageRank = 2;
+
+        if (/\$_(POST|GET|REQUEST|SESSION|SERVER|COOKIE)|req\.(body|query|params)|function\s+[A-Za-z0-9_]+\s*\([^)]*$/i.test(line) || (line.startsWith('function ') && line.includes('('))) {
+          type = 'terminator';
+          role = 'input / param';
+          stageRank = 0;
+        } else if (/\b(SELECT|INSERT|UPDATE|DELETE|CREATE\s+TABLE|prepare\(|execute\(|query\(|PDO)\b/i.test(line)) {
+          type = 'database';
+          role = /\b(INSERT|UPDATE|DELETE)\b/i.test(line) ? 'DB write' : 'DB read';
+          stageRank = 3;
+        } else if (/\b(if|elseif|switch|assert|verify|hash_equals|password_verify|empty|isset)\b/i.test(line)) {
+          type = 'decision';
+          role = 'guard / branch';
+          stageRank = 1;
+        } else if (/\b(return|echo|json_encode|header\(|fetch\(|curl_|sealField|encrypt|decrypt|send|emit)\b/i.test(line)) {
+          type = 'io';
+          role = /\b(sealField|encrypt|decrypt)\b/i.test(line) ? 'crypto seal' : 'output / I/O';
+          stageRank = 4;
+        } else if (new RegExp(`(?:\\$|\\b)${esc}\\s*(?:=|\\.=|\\+=)`, 'i').test(line)) {
+          type = 'process';
+          role = 'assign / mutate';
+          stageRank = 2;
+        }
+
+        hops.push({
+          id: `hop_${hops.length + 1}`,
+          type,
+          role,
+          stageRank,
+          file: filePath,
+          lineNum: i + 1,
+          label: `${base}:${i + 1} (${role})`,
+          detail: line.slice(0, 140),
+          snippet: line.slice(0, 110),
+        });
+        if (hops.length >= 24) break;
+      }
+      if (hops.length >= 24) break;
+    }
+
+    if (!hops.length) {
+      return {
+        name: `Variable Trace: ${query} (0 matches)`,
+        query,
+        hops: [],
+        nodes: [{ id: 'none', type: 'terminator', label: `Not found: ${query}`, detail: 'No matching references in open project files.' }],
+        edges: [],
+      };
+    }
+
+    // Order hops along lifecycle stages while preserving file/line order within each stage
+    hops.sort((a, b) => (a.stageRank - b.stageRank) || a.file.localeCompare(b.file) || (a.lineNum - b.lineNum));
+
+    const nodes = [
+      { id: 'v_origin', type: 'terminator', label: `Trace: ${query}`, detail: `${hops.length} data-flow hops across ${projectName || 'Project'}` },
+      ...hops.map((h) => ({ id: h.id, type: h.type, label: h.label, detail: h.detail, file: `${h.file}:${h.lineNum}` })),
+    ];
+
+    const edges = [];
+    let prevId = 'v_origin';
+    for (const h of hops) {
+      edges.push({ from: prevId, to: h.id, label: h.role });
+      prevId = h.id;
+    }
+
+    return {
+      name: `Data Route: ${query} (${hops.length} hops)`,
+      query,
+      hops,
+      nodes,
+      edges,
+    };
+  }
+
+  function toMermaid(graph) {
+    const lines = ['flowchart TD'];
+    for (const n of graph.nodes) {
+      const safe = n.label.replace(/"/g, "'");
+      if (n.type === 'terminator') lines.push(`  ${n.id}(["${safe}"])`);
+      else if (n.type === 'decision') lines.push(`  ${n.id}{"${safe}"}`);
+      else if (n.type === 'io') lines.push(`  ${n.id}[/"${safe}"/]`);
+      else if (n.type === 'database') lines.push(`  ${n.id}[("${safe}")]`);
+      else lines.push(`  ${n.id}["${safe}"]`);
+    }
+    for (const e of graph.edges) {
+      lines.push(e.label ? `  ${e.from} -->|${e.label}| ${e.to}` : `  ${e.from} --> ${e.to}`);
+    }
+    return lines.join('\n');
+  }
+
+  class VisIdeFlowchartPanel {
+    constructor(options = {}) {
+      this.getProjectState = options.getProjectState || (() => null);
+      this.onNodeSelect = options.onNodeSelect || null;
+      this.mode = 'auto'; // 'auto' | 'standalone'
+      this.view2d = false;
+      this.graph = SAMPLE_TEMPLATES.gateway_auth;
+      this.lastHash = '';
+      this.selectedNode = null;
+      this.isOpen = false;
+      this.threeLoaded = false;
+      this.THREE = null;
+      this.nodeMeshes = [];
+      this.overlayEl = null;
+      this.autoTimer = null;
+      this._buildOverlay();
+    }
+
+    _buildOverlay() {
+      const style = document.createElement('style');
+      style.textContent = `
+        #fc3d-overlay {
+          position: fixed; inset: 0; z-index: 9999;
+          background: rgba(6, 9, 14, 0.94);
+          backdrop-filter: blur(10px);
+          display: none; flex-direction: column;
+          color: #e6edf3; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        }
+        #fc3d-overlay.is-open { display: flex; }
+        .fc3d-bar {
+          display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+          gap: 10px; padding: 10px 16px;
+          background: #0d1219; border-bottom: 1px solid #243342;
+        }
+        .fc3d-title { font-family: ui-monospace, monospace; font-weight: 700; color: #48DA9B; font-size: 0.95rem; }
+        .fc3d-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+        .fc3d-btn {
+          background: #16212a; color: #d8e6df; border: 1px solid #2b473c;
+          border-radius: 6px; padding: 5px 10px; font-size: 12px; font-weight: 600; cursor: pointer;
+        }
+        .fc3d-btn:hover { background: rgba(72,218,155,0.18); border-color: #48DA9B; color: #fff; }
+        .fc3d-btn.primary { background: #48DA9B; color: #08120e; border-color: #48DA9B; }
+        .fc3d-btn.danger { border-color: #ff6b6b; color: #ff9c9c; }
+        .fc3d-body { flex: 1; display: grid; grid-template-columns: 1fr 310px; min-height: 0; }
+        #fc3d-stage { position: relative; width: 100%; height: 100%; overflow: hidden; background: #070b10; }
+        .fc3d-side {
+          background: #0d1219; border-left: 1px solid #243342; padding: 14px;
+          overflow-y: auto; display: flex; flex-direction: column; gap: 12px; font-size: 13px;
+        }
+        .fc3d-card { background: #121922; border: 1px solid #22303e; border-radius: 8px; padding: 10px 12px; }
+        .fc3d-card h4 { margin: 0 0 8px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: #48DA9B; font-family: ui-monospace, monospace; }
+        .fc3d-input, .fc3d-select {
+          width: 100%; background: #0a0f15; color: #e6edf3; border: 1px solid #293645;
+          border-radius: 6px; padding: 6px 8px; font-size: 12px; margin-bottom: 6px;
+        }
+        .fc3d-legend { display: flex; flex-wrap: wrap; gap: 6px; }
+        .fc3d-pill { font-size: 11px; padding: 2px 7px; border-radius: 999px; border: 1px solid; font-weight: 600; }
+        @media (max-width: 900px) { .fc3d-body { grid-template-columns: 1fr; grid-template-rows: 1fr 240px; } }
+      `;
+      document.head.appendChild(style);
+
+      const el = document.createElement('div');
+      el.id = 'fc3d-overlay';
+      el.innerHTML = `
+        <div class="fc3d-bar">
+          <div class="fc3d-row">
+            <span class="fc3d-title">&gt;_ THREE.JS ISO 5807 SYSTEM FLOWCHART</span>
+            <span id="fc3d-status" style="font-size:12px;color:#93a1b1;">Ready</span>
+          </div>
+          <div class="fc3d-row">
+            <button class="fc3d-btn primary" id="fc3d-mode-auto">Live Project Auto-Sync</button>
+            <button class="fc3d-btn" id="fc3d-mode-standalone">Standalone / Open Flowchart</button>
+            <button class="fc3d-btn" id="fc3d-view-toggle">Switch to 2D Top-Down</button>
+            <button class="fc3d-btn" id="fc3d-reset-cam">Reset Camera</button>
+            <button class="fc3d-btn" id="fc3d-export-mermaid">Copy Mermaid</button>
+            <button class="fc3d-btn" id="fc3d-export-json">Export JSON</button>
+            <button class="fc3d-btn danger" id="fc3d-close">✕ Close</button>
+          </div>
+        </div>
+        <div class="fc3d-body">
+          <div id="fc3d-stage"></div>
+          <aside class="fc3d-side">
+            <div class="fc3d-card">
+              <h4>ISO 5807 Legend</h4>
+              <div class="fc3d-legend">
+                <span class="fc3d-pill" style="color:#48DA9B;border-color:#48DA9B;">Terminator</span>
+                <span class="fc3d-pill" style="color:#4cc2ff;border-color:#4cc2ff;">Process</span>
+                <span class="fc3d-pill" style="color:#f0b429;border-color:#f0b429;">Decision</span>
+                <span class="fc3d-pill" style="color:#b388ff;border-color:#b388ff;">Data I/O</span>
+                <span class="fc3d-pill" style="color:#2dd4bf;border-color:#2dd4bf;">Database</span>
+              </div>
+            </div>
+
+            <div class="fc3d-card">
+              <h4>Variable &amp; Data Route Search</h4>
+              <form id="fc3d-var-form" style="margin:0;">
+                <input class="fc3d-input" id="fc3d-var-input" list="fc3d-var-datalist" placeholder="Trace variable (e.g. $userId, $sealed, state)" autocomplete="off">
+                <datalist id="fc3d-var-datalist"></datalist>
+                <div class="fc3d-row">
+                  <button type="submit" class="fc3d-btn primary" style="flex:1;">Trace Route</button>
+                  <button type="button" class="fc3d-btn" id="fc3d-var-clear">Full Flow</button>
+                </div>
+              </form>
+              <div id="fc3d-var-trail" style="margin-top:8px;max-height:175px;overflow-y:auto;display:flex;flex-direction:column;gap:5px;font-size:11px;"></div>
+            </div>
+
+            <div class="fc3d-card">
+              <h4>Selected Node Inspector</h4>
+              <div id="fc3d-inspector" style="color:#93a1b1;font-size:12px;">Click any 3D shape in the flowchart to inspect details or jump to its file.</div>
+            </div>
+
+            <div class="fc3d-card">
+              <h4>Open Template / Import JSON</h4>
+              <select class="fc3d-select" id="fc3d-tpl-select">
+                <option value="gateway_auth">VPS Gateway Auth Flow</option>
+                <option value="m3moria_med">M3moria Medicine Fail-Safe</option>
+              </select>
+              <div class="fc3d-row" style="margin-bottom:8px;">
+                <button class="fc3d-btn" id="fc3d-load-tpl" style="flex:1;">Load Template</button>
+                <label class="fc3d-btn" style="flex:1;text-align:center;">
+                  Open .json <input type="file" id="fc3d-import-file" accept=".json" style="display:none;">
+                </label>
+              </div>
+            </div>
+
+            <div class="fc3d-card">
+              <h4>Add Flowchart Node</h4>
+              <select class="fc3d-select" id="fc3d-add-type">
+                <option value="process">Process (Rectangle)</option>
+                <option value="decision">Decision (Diamond)</option>
+                <option value="io">Data / API I/O (Parallelogram)</option>
+                <option value="database">Database (Cylinder)</option>
+                <option value="terminator">Terminator (Start/End)</option>
+              </select>
+              <input class="fc3d-input" id="fc3d-add-label" placeholder="Node label (e.g. Validate Token)">
+              <input class="fc3d-input" id="fc3d-add-detail" placeholder="Notes / file reference (optional)">
+              <button class="fc3d-btn primary" id="fc3d-add-btn" style="width:100%;">+ Add &amp; Link Node</button>
+            </div>
+          </aside>
+        </div>
+      `;
+      document.body.appendChild(el);
+      this.overlayEl = el;
+      this._bindUi();
+    }
+
+    _bindUi() {
+      const q = (id) => document.getElementById(id);
+      q('fc3d-close').onclick = () => this.close();
+      q('fc3d-mode-auto').onclick = () => {
+        this.mode = 'auto';
+        q('fc3d-mode-auto').classList.add('primary');
+        q('fc3d-mode-standalone').classList.remove('primary');
+        this.syncFromProject(true);
+      };
+      q('fc3d-mode-standalone').onclick = () => {
+        this.mode = 'standalone';
+        q('fc3d-mode-standalone').classList.add('primary');
+        q('fc3d-mode-auto').classList.remove('primary');
+        this._setStatus(`Standalone mode — ${this.graph.name}`);
+      };
+      q('fc3d-view-toggle').onclick = () => {
+        this.view2d = !this.view2d;
+        q('fc3d-view-toggle').textContent = this.view2d ? 'Switch to 3D Perspective' : 'Switch to 2D Top-Down';
+        this._resetCamera();
+      };
+      q('fc3d-reset-cam').onclick = () => this._resetCamera();
+      q('fc3d-export-mermaid').onclick = async () => {
+        const mmd = toMermaid(this.graph);
+        try { await navigator.clipboard.writeText(mmd); this._setStatus('Copied Mermaid flowchart TD to clipboard!'); }
+        catch { prompt('Mermaid Flowchart:', mmd); }
+      };
+      q('fc3d-export-json').onclick = () => {
+        const blob = new Blob([JSON.stringify(this.graph, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = (this.graph.name || 'flowchart').toLowerCase().replace(/[^a-z0-9]+/g, '_') + '.json';
+        a.click();
+      };
+      q('fc3d-load-tpl').onclick = () => {
+        const key = q('fc3d-tpl-select').value;
+        this.mode = 'standalone';
+        q('fc3d-mode-standalone').classList.add('primary');
+        q('fc3d-mode-auto').classList.remove('primary');
+        this.graph = JSON.parse(JSON.stringify(SAMPLE_TEMPLATES[key] || SAMPLE_TEMPLATES.gateway_auth));
+        this._renderGraph();
+      };
+      q('fc3d-import-file').onchange = async (e) => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        try {
+          const parsed = JSON.parse(await f.text());
+          if (Array.isArray(parsed.nodes) && Array.isArray(parsed.edges)) {
+            this.mode = 'standalone';
+            this.graph = parsed;
+            this._renderGraph();
+            this._setStatus(`Loaded ${f.name}`);
+          }
+        } catch { this._setStatus('Invalid flowchart JSON file.'); }
+      };
+      q('fc3d-add-btn').onclick = () => {
+        const type = q('fc3d-add-type').value;
+        const label = q('fc3d-add-label').value.trim();
+        const detail = q('fc3d-add-detail').value.trim();
+        if (!label) return;
+        this.mode = 'standalone';
+        q('fc3d-mode-standalone').classList.add('primary');
+        q('fc3d-mode-auto').classList.remove('primary');
+        const id = 'u_' + Date.now().toString(36);
+        const prevId = this.selectedNode?.id || (this.graph.nodes.length ? this.graph.nodes[this.graph.nodes.length - 1].id : null);
+        this.graph.nodes.push({ id, type, label, detail });
+        if (prevId) this.graph.edges.push({ from: prevId, to: id, label: '' });
+        q('fc3d-add-label').value = '';
+        q('fc3d-add-detail').value = '';
+        this._renderGraph();
+      };
+
+      const varForm = q('fc3d-var-form');
+      if (varForm) {
+        varForm.onsubmit = (e) => {
+          e.preventDefault();
+          this.traceVariable(q('fc3d-var-input').value);
+        };
+      }
+      const varClear = q('fc3d-var-clear');
+      if (varClear) {
+        varClear.onclick = () => {
+          q('fc3d-var-input').value = '';
+          const trail = q('fc3d-var-trail');
+          if (trail) trail.innerHTML = '';
+          this.mode = 'auto';
+          q('fc3d-mode-auto').classList.add('primary');
+          q('fc3d-mode-standalone').classList.remove('primary');
+          this.syncFromProject(true);
+        };
+      }
+    }
+
+    traceVariable(query) {
+      const qStr = String(query || '').trim();
+      if (!qStr) return;
+      const ps = this.getProjectState();
+      if (!ps || !ps.files || !Object.keys(ps.files).length) {
+        this._setStatus('Open a project first to trace variables.');
+        return;
+      }
+      this.mode = 'standalone';
+      document.getElementById('fc3d-mode-standalone')?.classList.add('primary');
+      document.getElementById('fc3d-mode-auto')?.classList.remove('primary');
+      const traced = traceVariableDataRoute(ps.projectName, ps.files, qStr);
+      if (!traced) return;
+      this.graph = traced;
+      this._renderGraph();
+      this._setStatus(`Traced "${qStr}" — ${traced.hops.length} data-flow hops`);
+
+      const trail = document.getElementById('fc3d-var-trail');
+      if (trail) {
+        if (!traced.hops.length) {
+          trail.innerHTML = `<div style="color:#ff9c9c;">No matches for <code>${qStr}</code> in open project files.</div>`;
+        } else {
+          trail.innerHTML = traced.hops.map((h, i) => {
+            const meta = SHAPE_META[h.type] || SHAPE_META.process;
+            return `<div data-hop-id="${h.id}" style="padding:5px 7px;border:1px solid #22303e;border-left:3px solid ${meta.color};border-radius:5px;background:#0a0f15;cursor:pointer;">
+              <div style="display:flex;justify-content:space-between;gap:6px;">
+                <strong style="color:#e6edf3;">${i + 1}. ${h.file.split('/').pop()}:${h.lineNum}</strong>
+                <span style="color:${meta.color};font-family:monospace;">${h.role}</span>
+              </div>
+              <div style="color:#93a1b1;font-family:monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${h.snippet.replace(/</g, '&lt;')}</div>
+            </div>`;
+          }).join('');
+          trail.querySelectorAll('[data-hop-id]').forEach((row) => {
+            row.addEventListener('click', () => {
+              const id = row.getAttribute('data-hop-id');
+              const node = this.graph.nodes.find((n) => n.id === id);
+              if (node) this._showInspector(node);
+            });
+          });
+        }
+      }
+    }
+
+    _setStatus(text) {
+      const el = document.getElementById('fc3d-status');
+      if (el) el.textContent = text;
+    }
+
+    async open(mode = 'auto') {
+      this.isOpen = true;
+      this.mode = mode;
+      this.overlayEl.classList.add('is-open');
+      if (!this.threeLoaded) await this._initThree();
+      if (this.mode === 'auto') this.syncFromProject(true);
+      else this._renderGraph();
+
+      clearInterval(this.autoTimer);
+      this.autoTimer = setInterval(() => {
+        if (this.isOpen && this.mode === 'auto') this.syncFromProject(false);
+      }, 2200);
+    }
+
+    close() {
+      this.isOpen = false;
+      this.overlayEl.classList.remove('is-open');
+      clearInterval(this.autoTimer);
+    }
+
+    syncFromProject(force = false) {
+      const ps = this.getProjectState();
+      if (!ps || !ps.files || !Object.keys(ps.files).length) {
+        if (force) {
+          this.graph = JSON.parse(JSON.stringify(SAMPLE_TEMPLATES.gateway_auth));
+          this._renderGraph();
+          this._setStatus('No open project files — showing sample ISO flowchart');
+        }
+        return;
+      }
+      const hash = ps.projectName + '|' + Object.entries(ps.files).map(([k, v]) => k + ':' + String(v || '').length).join(',');
+      if (!force && hash === this.lastHash) return;
+      this.lastHash = hash;
+      const dl = document.getElementById('fc3d-var-datalist');
+      if (dl) {
+        const vars = discoverProjectVariables(ps.files);
+        dl.innerHTML = vars.map((v) => `<option value="${v.replace(/"/g, '&quot;')}"></option>`).join('');
+      }
+      this.graph = parseProjectToFlowchart(ps.projectName, ps.files);
+      this._renderGraph();
+      this._setStatus(`Live-synced ${this.graph.nodes.length} ISO nodes from "${ps.projectName || 'Project'}"`);
+    }
+
+    async _initThree() {
+      const THREE = await import(THREE_CDN);
+      this.THREE = THREE;
+      this.threeLoaded = true;
+      const stage = document.getElementById('fc3d-stage');
+
+      this.scene = new THREE.Scene();
+      this.scene.background = new THREE.Color(0x070b10);
+      this.camera = new THREE.PerspectiveCamera(48, stage.clientWidth / stage.clientHeight, 0.1, 300);
+      this.renderer = new THREE.WebGLRenderer({ antialias: true });
+      this.renderer.setSize(stage.clientWidth, stage.clientHeight);
+      this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      stage.appendChild(this.renderer.domElement);
+
+      this.scene.add(new THREE.AmbientLight(0xdbe8ff, 0.85));
+      const dir = new THREE.DirectionalLight(0xffffff, 1.15);
+      dir.position.set(8, 22, 12);
+      this.scene.add(dir);
+
+      const grid = new THREE.GridHelper(60, 30, 0x1e3545, 0x111c26);
+      grid.position.y = -0.6;
+      this.scene.add(grid);
+
+      this.graphGroup = new THREE.Group();
+      this.scene.add(this.graphGroup);
+
+      // Lightweight orbit/pan/zoom
+      this.orbit = { theta: 0, phi: 0.92, radius: 22, targetX: 0, targetZ: 0, dragging: false, px: 0, py: 0 };
+      this._resetCamera();
+
+      const dom = this.renderer.domElement;
+      const raycaster = new THREE.Raycaster();
+      const pointer = new THREE.Vector2();
+
+      dom.addEventListener('pointerdown', (e) => {
+        this.orbit.dragging = true;
+        this.orbit.px = e.clientX;
+        this.orbit.py = e.clientY;
+        const rect = dom.getBoundingClientRect();
+        pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+        raycaster.setFromCamera(pointer, this.camera);
+        const hits = raycaster.intersectObjects(this.nodeMeshes);
+        if (hits.length) {
+          this.selectedNode = hits[0].object.userData.node;
+          this._showInspector(this.selectedNode);
+        }
+      });
+      window.addEventListener('pointermove', (e) => {
+        if (!this.orbit.dragging || !this.isOpen) return;
+        const dx = e.clientX - this.orbit.px;
+        const dy = e.clientY - this.orbit.py;
+        this.orbit.px = e.clientX;
+        this.orbit.py = e.clientY;
+        if (e.buttons === 2 || e.shiftKey) {
+          this.orbit.targetX -= dx * 0.03;
+          this.orbit.targetZ -= dy * 0.03;
+        } else if (!this.view2d) {
+          this.orbit.theta -= dx * 0.008;
+          this.orbit.phi = Math.max(0.2, Math.min(1.45, this.orbit.phi - dy * 0.008));
+        } else {
+          this.orbit.targetX -= dx * 0.035;
+          this.orbit.targetZ -= dy * 0.035;
+        }
+      });
+      window.addEventListener('pointerup', () => { this.orbit.dragging = false; });
+      dom.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        this.orbit.radius = Math.max(8, Math.min(60, this.orbit.radius + e.deltaY * 0.015));
+      }, { passive: false });
+      window.addEventListener('resize', () => {
+        if (!this.isOpen) return;
+        this.camera.aspect = stage.clientWidth / stage.clientHeight;
+        this.camera.updateProjectionMatrix();
+        this.renderer.setSize(stage.clientWidth, stage.clientHeight);
+      });
+
+      const tick = () => {
+        requestAnimationFrame(tick);
+        if (!this.isOpen) return;
+        const o = this.orbit;
+        if (this.view2d) {
+          this.camera.position.set(o.targetX, o.radius, o.targetZ + 0.01);
+          this.camera.lookAt(o.targetX, 0, o.targetZ);
+        } else {
+          this.camera.position.set(
+            o.targetX + o.radius * Math.sin(o.phi) * Math.sin(o.theta),
+            o.radius * Math.cos(o.phi),
+            o.targetZ + o.radius * Math.sin(o.phi) * Math.cos(o.theta)
+          );
+          this.camera.lookAt(o.targetX, 0, o.targetZ);
+        }
+        this.renderer.render(this.scene, this.camera);
+      };
+      tick();
+    }
+
+    _resetCamera() {
+      if (!this.orbit) return;
+      this.orbit.theta = 0;
+      this.orbit.phi = this.view2d ? 0.01 : 0.88;
+      this.orbit.radius = 22;
+      this.orbit.targetX = 0;
+      this.orbit.targetZ = 0;
+    }
+
+    _makeLabelTexture(text, subtext, accentHex) {
+      const c = document.createElement('canvas');
+      c.width = 512; c.height = 192;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#0f1620';
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.strokeStyle = accentHex;
+      ctx.lineWidth = 10;
+      ctx.strokeRect(8, 8, c.width - 16, c.height - 16);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 34px system-ui';
+      ctx.textAlign = 'center';
+      ctx.fillText(String(text || '').slice(0, 26), c.width / 2, 86);
+      ctx.fillStyle = accentHex;
+      ctx.font = '22px monospace';
+      ctx.fillText(String(subtext || '').slice(0, 34), c.width / 2, 138);
+      const tex = new this.THREE.CanvasTexture(c);
+      tex.colorSpace = this.THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    _renderGraph() {
+      if (!this.threeLoaded) return;
+      const THREE = this.THREE;
+      while (this.graphGroup.children.length) {
+        this.graphGroup.remove(this.graphGroup.children[0]);
+      }
+      this.nodeMeshes = [];
+
+      // Layered topological layout (rank by BFS depth from root nodes)
+      const nodes = this.graph.nodes || [];
+      const edges = this.graph.edges || [];
+      const depth = new Map();
+      const incoming = new Map();
+      nodes.forEach((n) => incoming.set(n.id, 0));
+      edges.forEach((e) => incoming.set(e.to, (incoming.get(e.to) || 0) + 1));
+
+      const queue = nodes.filter((n) => (incoming.get(n.id) || 0) === 0).map((n) => n.id);
+      if (!queue.length && nodes.length) queue.push(nodes[0].id);
+      queue.forEach((id) => depth.set(id, 0));
+
+      while (queue.length) {
+        const cur = queue.shift();
+        const d = depth.get(cur) || 0;
+        for (const e of edges) {
+          if (e.from === cur && !depth.has(e.to)) {
+            depth.set(e.to, d + 1);
+            queue.push(e.to);
+          }
+        }
+      }
+      nodes.forEach((n, i) => { if (!depth.has(n.id)) depth.set(n.id, Math.floor(i / 3)); });
+
+      const layers = new Map();
+      nodes.forEach((n) => {
+        const d = depth.get(n.id) || 0;
+        if (!layers.has(d)) layers.set(d, []);
+        layers.get(d).push(n);
+      });
+
+      const positions = new Map();
+      const maxLayer = Math.max(0, ...layers.keys());
+      layers.forEach((arr, d) => {
+        const z = (d - maxLayer / 2) * 4.2;
+        arr.forEach((n, idx) => {
+          const x = (idx - (arr.length - 1) / 2) * 5.0;
+          positions.set(n.id, new THREE.Vector3(x, 0, z));
+        });
+      });
+
+      // Create ISO 5807 3D shapes
+      for (const n of nodes) {
+        const meta = SHAPE_META[n.type] || SHAPE_META.process;
+        const pos = positions.get(n.id) || new THREE.Vector3();
+        let geo;
+        if (n.type === 'database') {
+          geo = new THREE.CylinderGeometry(1.4, 1.4, 1.1, 24);
+        } else if (n.type === 'decision') {
+          geo = new THREE.BoxGeometry(2.4, 0.55, 2.4);
+        } else if (n.type === 'terminator') {
+          geo = new THREE.CapsuleGeometry(0.65, 2.2, 8, 16);
+          geo.rotateZ(Math.PI / 2);
+        } else {
+          geo = new THREE.BoxGeometry(3.4, 0.55, 1.55);
+        }
+
+        const mat = new THREE.MeshStandardMaterial({ color: meta.hex, roughness: 0.45, metalness: 0.15, transparent: true, opacity: 0.88 });
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.position.copy(pos);
+        if (n.type === 'decision') mesh.rotation.y = Math.PI / 4;
+        if (n.type === 'io') mesh.scale.set(1.05, 1, 0.95);
+        mesh.userData = { node: n };
+        this.graphGroup.add(mesh);
+        this.nodeMeshes.push(mesh);
+
+        // Floating crisp label plate above each 3D shape
+        const labelPlane = new THREE.Mesh(
+          new THREE.PlaneGeometry(3.3, 1.24),
+          new THREE.MeshBasicMaterial({ map: this._makeLabelTexture(n.label, meta.iso, meta.color), side: THREE.DoubleSide })
+        );
+        labelPlane.position.set(pos.x, pos.y + 0.95, pos.z);
+        labelPlane.rotation.x = -Math.PI / 2.6;
+        labelPlane.userData = { node: n };
+        this.graphGroup.add(labelPlane);
+        this.nodeMeshes.push(labelPlane);
+      }
+
+      // Create directed 3D arrows between connected nodes
+      for (const e of edges) {
+        const p1 = positions.get(e.from);
+        const p2 = positions.get(e.to);
+        if (!p1 || !p2) continue;
+        const dir = new THREE.Vector3().subVectors(p2, p1);
+        const len = Math.max(0.5, dir.length() - 1.6);
+        dir.normalize();
+        const origin = p1.clone().addScaledVector(dir, 0.8);
+        const arrow = new THREE.ArrowHelper(dir, origin, len, 0x48da9b, 0.55, 0.35);
+        this.graphGroup.add(arrow);
+      }
+    }
+
+    _showInspector(node) {
+      const box = document.getElementById('fc3d-inspector');
+      if (!box || !node) return;
+      const meta = SHAPE_META[node.type] || SHAPE_META.process;
+      box.innerHTML = `
+        <div style="margin-bottom:6px;"><strong style="color:#fff;">${node.label}</strong></div>
+        <div style="margin-bottom:6px;"><span class="fc3d-pill" style="color:${meta.color};border-color:${meta.color};">${meta.iso}</span></div>
+        <div style="color:#b8c5d2;margin-bottom:8px;">${node.detail || 'No additional notes.'}</div>
+        ${node.file ? `<div style="font-family:monospace;color:#48DA9B;font-size:11px;">Source: ${node.file}</div>` : ''}
+      `;
+      if (this.onNodeSelect) this.onNodeSelect(node);
+    }
+  }
+
+  window.VisIdeFlowchartPanel = VisIdeFlowchartPanel;
+})();

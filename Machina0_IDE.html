@@ -1946,7 +1946,7 @@
 <!-- GLOBAL TOPBAR -->
 <header class="studio-topbar" role="banner">
   <div class="brand-group">
-    <a href="technology.php" class="brand-home-link" title="Back to Technology Stack" aria-label="Back to Technology Stack">
+    <a href="/" class="brand-home-link" title="Back to VPS Billboard" aria-label="Back to VPS Billboard">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21h14"/><path d="M7 21V4a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v17"/><path d="M13 3l-4.5 1.8v14.4L13 21"/></svg>
     </a>
     <div class="brand-title-wrap">
@@ -1967,6 +1967,9 @@
     </button>
     <button type="button" id="wallBtnDb" class="wall-tab-btn" data-wall="db" aria-pressed="false">
       <span class="wall-key">4</span> DB Panel
+    </button>
+    <button type="button" id="wallBtnFlowchart" class="wall-tab-btn" title="Open Three.js ISO 5807 System Flowchart (Auto-syncs with open project)">
+      <span class="wall-key">5</span> Flowchart 3D
     </button>
   </nav>
 
@@ -8418,9 +8421,21 @@
       cubeController,
       codeBrowseApi,
       loadVirtualFolder: (name, filesMap) => applyLoadedWorkspace(name, filesMap, 'import', 0),
+      getProjectFiles: () => ({ projectName: state.projectName, files: state.files, activeFile: state.activeFile }),
     };
   });
 })();
+</script>
+<script src="flowchart-panel.js"></script>
+<script>
+  window.addEventListener('DOMContentLoaded', () => {
+    const btn = document.getElementById('wallBtnFlowchart');
+    if (!btn || !window.VisIdeFlowchartPanel) return;
+    const panel = new window.VisIdeFlowchartPanel({
+      getProjectState: () => (window.__archFlipStudio && window.__archFlipStudio.getProjectFiles ? window.__archFlipStudio.getProjectFiles() : null),
+    });
+    btn.addEventListener('click', () => panel.open('auto'));
+  });
 </script>
 </body>
 </html>
