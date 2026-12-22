@@ -939,11 +939,6 @@
         const vars = discoverProjectVariables(ps.files);
         dl.innerHTML = vars.map((v) => `<option value="${escapeHtml(v)}"></option>`).join('');
       }
-      const dl = document.getElementById('fc3d-var-datalist');
-      if (dl) {
-        const vars = discoverProjectVariables(ps.files);
-        dl.innerHTML = vars.map((v) => `<option value="${escapeHtml(v)}"></option>`).join('');
-      }
       this.graph = parseProjectToFlowchart(ps.projectName, ps.files);
       this._renderGraph();
       this._setStatus(`Live-synced ${this.graph.nodes.length} ISO nodes from "${ps.projectName || 'Project'}"`);
