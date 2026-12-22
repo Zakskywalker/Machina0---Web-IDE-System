@@ -12,6 +12,44 @@
   if (window.VisIdeFlowchartPanel) return;
 
   const THREE_CDN = 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+  const MAX_IMPORT_BYTES = 1024 * 1024; // 1 MB JSON import cap
+  const MAX_GRAPH_NODES = 250;
+  const MAX_GRAPH_EDGES = 600;
+
+  function escapeHtml(value) {
+    return String(value ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function sanitizeImportedGraph(parsed) {
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
+    if (!Array.isArray(parsed.nodes) || !Array.isArray(parsed.edges)) return null;
+    const validTypes = new Set(Object.keys(SHAPE_META));
+    const safeNodes = parsed.nodes.slice(0, MAX_GRAPH_NODES).map((n, idx) => ({
+      id: String(n?.id || `n_${idx}`).replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 48),
+      type: validTypes.has(String(n?.type)) ? String(n.type) : 'process',
+      label: String(n?.label || 'Node').slice(0, 80),
+      detail: String(n?.detail || '').slice(0, 300),
+      file: String(n?.file || '').slice(0, 160),
+    }));
+    const validIds = new Set(safeNodes.map((n) => n.id));
+    const safeEdges = parsed.edges.slice(0, MAX_GRAPH_EDGES)
+      .map((e) => ({
+        from: String(e?.from || '').replace(/[^A-Za-z0-9_-]/g, '_'),
+        to: String(e?.to || '').replace(/[^A-Za-z0-9_-]/g, '_'),
+        label: String(e?.label || '').slice(0, 40),
+      }))
+      .filter((e) => validIds.has(e.from) && validIds.has(e.to));
+    return {
+      name: String(parsed.name || 'Imported Flowchart').slice(0, 120),
+      nodes: safeNodes,
+      edges: safeEdges,
+    };
+  }
 
   const SHAPE_META = {
     terminator: { label: 'Terminator (Start/End)', color: '#48DA9B', hex: 0x48da9b, iso: 'ISO 5807 Start/End' },
@@ -439,6 +477,13 @@
               <input class="fc3d-input" id="fc3d-add-detail" placeholder="Notes / file reference (optional)">
               <button class="fc3d-btn primary" id="fc3d-add-btn" style="width:100%;">+ Add &amp; Link Node</button>
             </div>
+
+            <div class="fc3d-card">
+              <h4>Testing &amp; Security Self-Check</h4>
+              <p style="margin:0 0 8px;color:#93a1b1;font-size:11px;">Run automated checks for ISO 5807 parsing, variable route tracing, XSS sanitization, JSON import caps, and Mermaid export.</p>
+              <button class="fc3d-btn" id="fc3d-run-tests" style="width:100%;">Run Built-In Test Suite</button>
+              <div id="fc3d-test-results" style="margin-top:8px;display:flex;flex-direction:column;gap:4px;font-size:11px;font-family:monospace;"></div>
+            </div>
           </aside>
         </div>
       `;
@@ -491,13 +536,20 @@
       q('fc3d-import-file').onchange = async (e) => {
         const f = e.target.files?.[0];
         if (!f) return;
+        if (f.size > MAX_IMPORT_BYTES) {
+          this._setStatus('Import rejected: file exceeds 1 MB safety limit.');
+          return;
+        }
         try {
           const parsed = JSON.parse(await f.text());
-          if (Array.isArray(parsed.nodes) && Array.isArray(parsed.edges)) {
+          const safe = sanitizeImportedGraph(parsed);
+          if (safe) {
             this.mode = 'standalone';
-            this.graph = parsed;
+            this.graph = safe;
             this._renderGraph();
-            this._setStatus(`Loaded ${f.name}`);
+            this._setStatus(`Loaded ${safe.nodes.length} nodes from ${f.name}`);
+          } else {
+            this._setStatus('Invalid flowchart JSON schema.');
           }
         } catch { this._setStatus('Invalid flowchart JSON file.'); }
       };
@@ -537,6 +589,56 @@
           this.syncFromProject(true);
         };
       }
+
+      const runTestsBtn = q('fc3d-run-tests');
+      if (runTestsBtn) {
+        runTestsBtn.onclick = () => this.runBuiltInTests();
+      }
+    }
+
+    runBuiltInTests() {
+      const results = [];
+      const assert = (name, cond, info = '') => results.push({ name, pass: Boolean(cond), info });
+
+      const sampleFiles = {
+        'api/login.php': '<?php\n$userId = $_POST["uid"];\nif (verify_csrf($userId)) {\n  $stmt = $pdo->prepare("SELECT * FROM users WHERE id = ?");\n  return json_encode($userId);\n}',
+        'sql/schema.sql': 'CREATE TABLE users (id INT PRIMARY KEY);',
+      };
+
+      // 1. ISO 5807 Auto-Parser
+      const autoG = parseProjectToFlowchart('TestApp', sampleFiles);
+      const types = new Set(autoG.nodes.map((n) => n.type));
+      assert('ISO 5807 Auto-Parser', types.has('terminator') && types.has('decision') && types.has('database') && autoG.edges.length > 0, `${autoG.nodes.length} nodes`);
+
+      // 2. Variable Data-Route Tracer
+      const traced = traceVariableDataRoute('TestApp', sampleFiles, '$userId');
+      assert('Variable Route Tracer', traced && traced.hops.length >= 3 && traced.edges.length === traced.hops.length, `${traced?.hops?.length || 0} hops`);
+
+      // 3. XSS Sanitization
+      const xssPayload = '<img src=x onerror=alert(1)>';
+      const escOut = escapeHtml(xssPayload);
+      assert('DOM XSS Escaping', !escOut.includes('<img') && escOut.includes('&lt;img'), 'HTML entities escaped');
+
+      // 4. JSON Import Schema & Cap Guard
+      const oversized = { name: 'Big', nodes: Array.from({ length: 320 }, (_, i) => ({ id: `n${i}`, type: 'bad_type', label: 'X' })), edges: [] };
+      const sanitized = sanitizeImportedGraph(oversized);
+      assert('JSON Import Cap & Type Guard', sanitized && sanitized.nodes.length === MAX_GRAPH_NODES && sanitized.nodes[0].type === 'process', `capped @ ${MAX_GRAPH_NODES}`);
+
+      // 5. Mermaid Export
+      const mmd = toMermaid(autoG);
+      assert('Mermaid Export', mmd.startsWith('flowchart TD') && mmd.includes('-->'), `${mmd.split('\n').length} lines`);
+
+      const outEl = document.getElementById('fc3d-test-results');
+      if (outEl) {
+        outEl.innerHTML = results.map((r) =>
+          `<div style="padding:4px 6px;border-radius:4px;border:1px solid ${r.pass ? '#285643' : '#6b2828'};background:${r.pass ? 'rgba(72,218,155,0.1)' : 'rgba(255,107,107,0.12)'};color:${r.pass ? '#48DA9B' : '#ff9c9c'};">
+            [${r.pass ? 'PASS' : 'FAIL'}] ${escapeHtml(r.name)} ${r.info ? `(${escapeHtml(r.info)})` : ''}
+          </div>`
+        ).join('');
+      }
+      const passed = results.filter((r) => r.pass).length;
+      this._setStatus(`Self-test: ${passed}/${results.length} checks passed`);
+      return results;
     }
 
     traceVariable(query) {
@@ -559,16 +661,16 @@
       const trail = document.getElementById('fc3d-var-trail');
       if (trail) {
         if (!traced.hops.length) {
-          trail.innerHTML = `<div style="color:#ff9c9c;">No matches for <code>${qStr}</code> in open project files.</div>`;
+          trail.innerHTML = `<div style="color:#ff9c9c;">No matches for <code>${escapeHtml(qStr)}</code> in open project files.</div>`;
         } else {
           trail.innerHTML = traced.hops.map((h, i) => {
             const meta = SHAPE_META[h.type] || SHAPE_META.process;
-            return `<div data-hop-id="${h.id}" style="padding:5px 7px;border:1px solid #22303e;border-left:3px solid ${meta.color};border-radius:5px;background:#0a0f15;cursor:pointer;">
+            return `<div data-hop-id="${escapeHtml(h.id)}" style="padding:5px 7px;border:1px solid #22303e;border-left:3px solid ${meta.color};border-radius:5px;background:#0a0f15;cursor:pointer;">
               <div style="display:flex;justify-content:space-between;gap:6px;">
-                <strong style="color:#e6edf3;">${i + 1}. ${h.file.split('/').pop()}:${h.lineNum}</strong>
-                <span style="color:${meta.color};font-family:monospace;">${h.role}</span>
+                <strong style="color:#e6edf3;">${i + 1}. ${escapeHtml(h.file.split('/').pop())}:${h.lineNum}</strong>
+                <span style="color:${meta.color};font-family:monospace;">${escapeHtml(h.role)}</span>
               </div>
-              <div style="color:#93a1b1;font-family:monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${h.snippet.replace(/</g, '&lt;')}</div>
+              <div style="color:#93a1b1;font-family:monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(h.snippet)}</div>
             </div>`;
           }).join('');
           trail.querySelectorAll('[data-hop-id]').forEach((row) => {
@@ -623,7 +725,7 @@
       const dl = document.getElementById('fc3d-var-datalist');
       if (dl) {
         const vars = discoverProjectVariables(ps.files);
-        dl.innerHTML = vars.map((v) => `<option value="${v.replace(/"/g, '&quot;')}"></option>`).join('');
+        dl.innerHTML = vars.map((v) => `<option value="${escapeHtml(v)}"></option>`).join('');
       }
       this.graph = parseProjectToFlowchart(ps.projectName, ps.files);
       this._renderGraph();
@@ -862,10 +964,10 @@
       if (!box || !node) return;
       const meta = SHAPE_META[node.type] || SHAPE_META.process;
       box.innerHTML = `
-        <div style="margin-bottom:6px;"><strong style="color:#fff;">${node.label}</strong></div>
-        <div style="margin-bottom:6px;"><span class="fc3d-pill" style="color:${meta.color};border-color:${meta.color};">${meta.iso}</span></div>
-        <div style="color:#b8c5d2;margin-bottom:8px;">${node.detail || 'No additional notes.'}</div>
-        ${node.file ? `<div style="font-family:monospace;color:#48DA9B;font-size:11px;">Source: ${node.file}</div>` : ''}
+        <div style="margin-bottom:6px;"><strong style="color:#fff;">${escapeHtml(node.label)}</strong></div>
+        <div style="margin-bottom:6px;"><span class="fc3d-pill" style="color:${meta.color};border-color:${meta.color};">${escapeHtml(meta.iso)}</span></div>
+        <div style="color:#b8c5d2;margin-bottom:8px;">${escapeHtml(node.detail || 'No additional notes.')}</div>
+        ${node.file ? `<div style="font-family:monospace;color:#48DA9B;font-size:11px;">Source: ${escapeHtml(node.file)}</div>` : ''}
       `;
       if (this.onNodeSelect) this.onNodeSelect(node);
     }
