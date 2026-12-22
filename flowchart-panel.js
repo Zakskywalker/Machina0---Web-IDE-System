@@ -479,10 +479,36 @@
             </div>
 
             <div class="fc3d-card">
-              <h4>Testing &amp; Security Self-Check</h4>
-              <p style="margin:0 0 8px;color:#93a1b1;font-size:11px;">Run automated checks for ISO 5807 parsing, variable route tracing, XSS sanitization, JSON import caps, and Mermaid export.</p>
-              <button class="fc3d-btn" id="fc3d-run-tests" style="width:100%;">Run Built-In Test Suite</button>
-              <div id="fc3d-test-results" style="margin-top:8px;display:flex;flex-direction:column;gap:4px;font-size:11px;font-family:monospace;"></div>
+              <h4>Unit &amp; Automation Testing Panel</h4>
+              <div id="fc3d-test-analytics" style="margin-bottom:8px;padding:7px 8px;border-radius:6px;background:#0a0f15;border:1px solid #22303e;font-size:11px;color:#b8c5d2;">
+                No test runs recorded yet.
+              </div>
+              <div class="fc3d-row" style="margin-bottom:8px;">
+                <button class="fc3d-btn primary" id="fc3d-run-tests" style="flex:1;">Run All Tests</button>
+                <button class="fc3d-btn" id="fc3d-export-tests">Export</button>
+              </div>
+              <details style="margin-bottom:8px;">
+                <summary style="cursor:pointer;color:#48DA9B;font-size:11px;font-weight:700;">+ Add Stored Unit / Automation Test</summary>
+                <form id="fc3d-test-add-form" style="margin-top:6px;">
+                  <input class="fc3d-input" id="fc3d-t-name" placeholder="Test name (e.g. No raw eval)">
+                  <select class="fc3d-select" id="fc3d-t-kind">
+                    <option value="variable_route">Variable Route Check (reaches stage)</option>
+                    <option value="static_must_contain">Static Rule: Project Must Contain</option>
+                    <option value="static_must_not_contain">Static Rule: Must NOT Contain</option>
+                    <option value="js_unit">JS Unit Assertion (expect API)</option>
+                  </select>
+                  <input class="fc3d-input" id="fc3d-t-expr" placeholder="Variable ($userId), pattern, or JS expression">
+                  <select class="fc3d-select" id="fc3d-t-stage">
+                    <option value="any">Stage: Any match</option>
+                    <option value="decision">Stage: Decision / Auth Guard</option>
+                    <option value="database">Stage: Database Read/Write</option>
+                    <option value="io">Stage: Output / Crypto / API</option>
+                  </select>
+                  <button type="submit" class="fc3d-btn primary" style="width:100%;">Save Test</button>
+                </form>
+              </details>
+              <div id="fc3d-saved-tests" style="margin-bottom:8px;display:flex;flex-direction:column;gap:4px;font-size:11px;"></div>
+              <div id="fc3d-test-results" style="display:flex;flex-direction:column;gap:4px;font-size:11px;font-family:monospace;max-height:190px;overflow-y:auto;"></div>
             </div>
           </aside>
         </div>
@@ -594,9 +620,147 @@
       if (runTestsBtn) {
         runTestsBtn.onclick = () => this.runBuiltInTests();
       }
+
+      const varForm = q('fc3d-var-form');
+      if (varForm) {
+        varForm.onsubmit = (e) => {
+          e.preventDefault();
+          this.traceVariable(q('fc3d-var-input').value);
+        };
+      }
+      const varClear = q('fc3d-var-clear');
+      if (varClear) {
+        varClear.onclick = () => {
+          q('fc3d-var-input').value = '';
+          const trail = q('fc3d-var-trail');
+          if (trail) trail.innerHTML = '';
+          this.mode = 'auto';
+          q('fc3d-mode-auto').classList.add('primary');
+          q('fc3d-mode-standalone').classList.remove('primary');
+          this.syncFromProject(true);
+        };
+      }
+
+      const runTestsBtn = q('fc3d-run-tests');
+      if (runTestsBtn) {
+        runTestsBtn.onclick = () => this.runBuiltInTests();
+      }
+      const expTestsBtn = q('fc3d-export-tests');
+      if (expTestsBtn) {
+        expTestsBtn.onclick = () => {
+          const payload = { tests: this._loadStoredTests(), history: this._loadTestHistory() };
+          const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'vis_ide_test_suite_and_results.json';
+          a.click();
+        };
+      }
+      const addTestForm = q('fc3d-test-add-form');
+      if (addTestForm) {
+        addTestForm.onsubmit = (e) => {
+          e.preventDefault();
+          const name = q('fc3d-t-name').value.trim();
+          const kind = q('fc3d-t-kind').value;
+          const expr = q('fc3d-t-expr').value.trim();
+          const stage = q('fc3d-t-stage').value;
+          if (!name || !expr) return;
+          const tests = this._loadStoredTests();
+          tests.push({ id: 't_' + Date.now().toString(36), name: name.slice(0, 80), kind, expr: expr.slice(0, 300), stage });
+          this._saveStoredTests(tests);
+          q('fc3d-t-name').value = '';
+          q('fc3d-t-expr').value = '';
+          this._renderSavedTests();
+          this._setStatus(`Saved test "${name}"`);
+        };
+      }
+      this._renderSavedTests();
+      this._renderTestAnalytics();
+    }
+
+    _testStorageKey() {
+      const ps = this.getProjectState();
+      const proj = String(ps?.projectName || 'default').replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 48);
+      return `vis_ide_tests_v1:${proj}`;
+    }
+
+    _loadStoredTests() {
+      try {
+        const raw = localStorage.getItem(this._testStorageKey());
+        const arr = raw ? JSON.parse(raw) : null;
+        if (Array.isArray(arr)) return arr;
+      } catch {}
+      return [
+        { id: 'def_no_eval', name: 'Security: No raw eval()', kind: 'static_must_not_contain', expr: 'eval(', stage: 'any' },
+        { id: 'def_var_db',  name: 'Data Flow: $pdo reaches DB', kind: 'variable_route', expr: '$pdo', stage: 'database' },
+      ];
+    }
+
+    _saveStoredTests(arr) {
+      try { localStorage.setItem(this._testStorageKey(), JSON.stringify(arr.slice(0, 60))); } catch {}
+    }
+
+    _loadTestHistory() {
+      try {
+        const raw = localStorage.getItem(this._testStorageKey() + ':history');
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch { return []; }
+    }
+
+    _saveTestHistory(entry) {
+      const hist = this._loadTestHistory();
+      hist.unshift(entry);
+      try { localStorage.setItem(this._testStorageKey() + ':history', JSON.stringify(hist.slice(0, 20))); } catch {}
+    }
+
+    _renderSavedTests() {
+      const el = document.getElementById('fc3d-saved-tests');
+      if (!el) return;
+      const tests = this._loadStoredTests();
+      el.innerHTML = tests.map((t) =>
+        `<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:4px 6px;border:1px solid #22303e;border-radius:4px;background:#0a0f15;">
+          <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${escapeHtml(t.expr)}"><strong>${escapeHtml(t.name)}</strong> <span style="color:#7c90a1;">(${escapeHtml(t.kind)})</span></span>
+          <button type="button" data-del-test="${escapeHtml(t.id)}" class="fc3d-btn danger" style="padding:1px 6px;font-size:10px;">✕</button>
+        </div>`
+      ).join('');
+      el.querySelectorAll('[data-del-test]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-del-test');
+          this._saveStoredTests(this._loadStoredTests().filter((x) => x.id !== id));
+          this._renderSavedTests();
+        });
+      });
+    }
+
+    _renderTestAnalytics() {
+      const el = document.getElementById('fc3d-test-analytics');
+      if (!el) return;
+      const hist = this._loadTestHistory();
+      if (!hist.length) {
+        el.textContent = 'No test runs recorded yet. Click "Run All Tests" to analyze.';
+        return;
+      }
+      const cur = hist[0];
+      const prev = hist[1] || null;
+      const pct = cur.total ? Math.round((cur.passed / cur.total) * 100) : 0;
+      const prevPct = prev && prev.total ? Math.round((prev.passed / prev.total) * 100) : null;
+      const delta = prevPct !== null ? (pct - prevPct) : null;
+      const deltaStr = delta === null ? '' : ` (${delta >= 0 ? '+' : ''}${delta}% vs prev)`;
+      el.innerHTML = `
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+          <strong>Pass Rate: ${pct}%${escapeHtml(deltaStr)}</strong>
+          <span>${cur.passed}/${cur.total} • ${cur.durationMs}ms</span>
+        </div>
+        <div style="height:6px;background:#1b2633;border-radius:999px;overflow:hidden;margin-bottom:4px;">
+          <div style="width:${pct}%;height:100%;background:${pct === 100 ? '#48DA9B' : (pct >= 70 ? '#f0b429' : '#ff6b6b')};"></div>
+        </div>
+        <div style="color:#7c90a1;font-size:10px;">Runs stored: ${hist.length} • Last: ${escapeHtml(cur.ts)}</div>
+      `;
     }
 
     runBuiltInTests() {
+      const t0 = performance.now();
       const results = [];
       const assert = (name, cond, info = '') => results.push({ name, pass: Boolean(cond), info });
 
@@ -605,28 +769,59 @@
         'sql/schema.sql': 'CREATE TABLE users (id INT PRIMARY KEY);',
       };
 
-      // 1. ISO 5807 Auto-Parser
+      // Built-in core & security checks
       const autoG = parseProjectToFlowchart('TestApp', sampleFiles);
       const types = new Set(autoG.nodes.map((n) => n.type));
       assert('ISO 5807 Auto-Parser', types.has('terminator') && types.has('decision') && types.has('database') && autoG.edges.length > 0, `${autoG.nodes.length} nodes`);
 
-      // 2. Variable Data-Route Tracer
       const traced = traceVariableDataRoute('TestApp', sampleFiles, '$userId');
       assert('Variable Route Tracer', traced && traced.hops.length >= 3 && traced.edges.length === traced.hops.length, `${traced?.hops?.length || 0} hops`);
 
-      // 3. XSS Sanitization
-      const xssPayload = '<img src=x onerror=alert(1)>';
-      const escOut = escapeHtml(xssPayload);
-      assert('DOM XSS Escaping', !escOut.includes('<img') && escOut.includes('&lt;img'), 'HTML entities escaped');
+      const escOut = escapeHtml('<img src=x onerror=alert(1)>');
+      assert('DOM XSS Escaping', !escOut.includes('<img') && escOut.includes('&lt;img'), 'escaped');
 
-      // 4. JSON Import Schema & Cap Guard
-      const oversized = { name: 'Big', nodes: Array.from({ length: 320 }, (_, i) => ({ id: `n${i}`, type: 'bad_type', label: 'X' })), edges: [] };
-      const sanitized = sanitizeImportedGraph(oversized);
-      assert('JSON Import Cap & Type Guard', sanitized && sanitized.nodes.length === MAX_GRAPH_NODES && sanitized.nodes[0].type === 'process', `capped @ ${MAX_GRAPH_NODES}`);
+      const sanitized = sanitizeImportedGraph({ name: 'Big', nodes: Array.from({ length: 320 }, (_, i) => ({ id: `n${i}`, type: 'bad', label: 'X' })), edges: [] });
+      assert('JSON Import Cap & Guard', sanitized && sanitized.nodes.length === MAX_GRAPH_NODES && sanitized.nodes[0].type === 'process', `cap ${MAX_GRAPH_NODES}`);
 
-      // 5. Mermaid Export
       const mmd = toMermaid(autoG);
       assert('Mermaid Export', mmd.startsWith('flowchart TD') && mmd.includes('-->'), `${mmd.split('\n').length} lines`);
+
+      // Execute user-stored unit & automation tests against the live open project
+      const ps = this.getProjectState() || { projectName: 'Sample', files: sampleFiles };
+      const allCode = Object.values(ps.files || {}).join('\n');
+      const expect = {
+        truthy: (v, msg) => { if (!v) throw new Error(msg || 'Expected truthy'); },
+        equal: (a, b, msg) => { if (a !== b) throw new Error(msg || `Expected ${a} === ${b}`); },
+        contains: (s, sub, msg) => { if (!String(s).includes(String(sub))) throw new Error(msg || `Missing "${sub}"`); },
+      };
+
+      for (const t of this._loadStoredTests()) {
+        try {
+          if (t.kind === 'static_must_contain') {
+            const ok = allCode.includes(t.expr);
+            assert(t.name, ok, ok ? 'found' : `missing "${t.expr}"`);
+          } else if (t.kind === 'static_must_not_contain') {
+            const ok = !allCode.includes(t.expr);
+            assert(t.name, ok, ok ? 'clean' : `forbidden "${t.expr}" found`);
+          } else if (t.kind === 'variable_route') {
+            const tr = traceVariableDataRoute(ps.projectName, ps.files || {}, t.expr);
+            const hops = tr?.hops || [];
+            const ok = t.stage === 'any' ? hops.length > 0 : hops.some((h) => h.type === t.stage);
+            assert(t.name, ok, `${hops.length} hops (${t.stage})`);
+          } else if (t.kind === 'js_unit') {
+            const fn = new Function('files', 'expect', t.expr);
+            fn(ps.files || {}, expect);
+            assert(t.name, true, 'unit passed');
+          }
+        } catch (err) {
+          assert(t.name, false, String(err?.message || err).slice(0, 60));
+        }
+      }
+
+      const durationMs = Math.max(1, Math.round(performance.now() - t0));
+      const passed = results.filter((r) => r.pass).length;
+      this._saveTestHistory({ ts: new Date().toLocaleTimeString(), passed, total: results.length, durationMs });
+      this._renderTestAnalytics();
 
       const outEl = document.getElementById('fc3d-test-results');
       if (outEl) {
@@ -636,9 +831,51 @@
           </div>`
         ).join('');
       }
-      const passed = results.filter((r) => r.pass).length;
-      this._setStatus(`Self-test: ${passed}/${results.length} checks passed`);
+      this._setStatus(`Tests complete: ${passed}/${results.length} passed (${durationMs}ms)`);
       return results;
+    }
+
+    traceVariable(query) {
+      const qStr = String(query || '').trim();
+      if (!qStr) return;
+      const ps = this.getProjectState();
+      if (!ps || !ps.files || !Object.keys(ps.files).length) {
+        this._setStatus('Open a project first to trace variables.');
+        return;
+      }
+      this.mode = 'standalone';
+      document.getElementById('fc3d-mode-standalone')?.classList.add('primary');
+      document.getElementById('fc3d-mode-auto')?.classList.remove('primary');
+      const traced = traceVariableDataRoute(ps.projectName, ps.files, qStr);
+      if (!traced) return;
+      this.graph = traced;
+      this._renderGraph();
+      this._setStatus(`Traced "${qStr}" — ${traced.hops.length} data-flow hops`);
+
+      const trail = document.getElementById('fc3d-var-trail');
+      if (trail) {
+        if (!traced.hops.length) {
+          trail.innerHTML = `<div style="color:#ff9c9c;">No matches for <code>${escapeHtml(qStr)}</code> in open project files.</div>`;
+        } else {
+          trail.innerHTML = traced.hops.map((h, i) => {
+            const meta = SHAPE_META[h.type] || SHAPE_META.process;
+            return `<div data-hop-id="${escapeHtml(h.id)}" style="padding:5px 7px;border:1px solid #22303e;border-left:3px solid ${meta.color};border-radius:5px;background:#0a0f15;cursor:pointer;">
+              <div style="display:flex;justify-content:space-between;gap:6px;">
+                <strong style="color:#e6edf3;">${i + 1}. ${escapeHtml(h.file.split('/').pop())}:${h.lineNum}</strong>
+                <span style="color:${meta.color};font-family:monospace;">${escapeHtml(h.role)}</span>
+              </div>
+              <div style="color:#93a1b1;font-family:monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(h.snippet)}</div>
+            </div>`;
+          }).join('');
+          trail.querySelectorAll('[data-hop-id]').forEach((row) => {
+            row.addEventListener('click', () => {
+              const id = row.getAttribute('data-hop-id');
+              const node = this.graph.nodes.find((n) => n.id === id);
+              if (node) this._showInspector(node);
+            });
+          });
+        }
+      }
     }
 
     traceVariable(query) {
@@ -722,6 +959,11 @@
       const hash = ps.projectName + '|' + Object.entries(ps.files).map(([k, v]) => k + ':' + String(v || '').length).join(',');
       if (!force && hash === this.lastHash) return;
       this.lastHash = hash;
+      const dl = document.getElementById('fc3d-var-datalist');
+      if (dl) {
+        const vars = discoverProjectVariables(ps.files);
+        dl.innerHTML = vars.map((v) => `<option value="${escapeHtml(v)}"></option>`).join('');
+      }
       const dl = document.getElementById('fc3d-var-datalist');
       if (dl) {
         const vars = discoverProjectVariables(ps.files);
