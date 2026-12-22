@@ -343,10 +343,14 @@
     constructor(options = {}) {
       this.getProjectState = options.getProjectState || (() => null);
       this.onNodeSelect = options.onNodeSelect || null;
+      this.embedded = Boolean(options.flowchartMount || options.testingMount);
+      this.flowchartMount = options.flowchartMount || null;
+      this.testingMount = options.testingMount || null;
       this.mode = 'auto'; // 'auto' | 'standalone'
       this.view2d = false;
       this.graph = SAMPLE_TEMPLATES.gateway_auth;
       this.lastHash = '';
+      this.lastTestHash = '';
       this.selectedNode = null;
       this.isOpen = false;
       this.threeLoaded = false;
@@ -354,7 +358,241 @@
       this.nodeMeshes = [];
       this.overlayEl = null;
       this.autoTimer = null;
-      this._buildOverlay();
+      this._injectStyles();
+      if (this.embedded) {
+        if (this.flowchartMount) this._buildEmbeddedFlowchart(this.flowchartMount);
+        if (this.testingMount) this._buildEmbeddedTesting(this.testingMount);
+      } else {
+        this._buildOverlay();
+      }
+    }
+
+    _injectStyles() {
+      if (document.getElementById('fc3d-shared-styles')) return;
+      const style = document.createElement('style');
+      style.id = 'fc3d-shared-styles';
+      style.textContent = `
+        #fc3d-overlay {
+          position: fixed; inset: 0; z-index: 9999;
+          background: rgba(6, 9, 14, 0.94);
+          backdrop-filter: blur(10px);
+          display: none; flex-direction: column;
+          color: #e6edf3; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        }
+        #fc3d-overlay.is-open { display: flex; }
+        .fc3d-embed-shell {
+          display: flex; flex-direction: column; flex: 1; min-height: 0; height: 100%;
+          color: #e6edf3; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        }
+        .fc3d-bar {
+          display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+          gap: 10px; padding: 10px 16px;
+          background: #0d1219; border-bottom: 1px solid #243342;
+        }
+        .fc3d-title { font-family: ui-monospace, monospace; font-weight: 700; color: #48DA9B; font-size: 0.95rem; }
+        .fc3d-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+        .fc3d-btn {
+          background: #16212a; color: #d8e6df; border: 1px solid #2b473c;
+          border-radius: 6px; padding: 5px 10px; font-size: 12px; font-weight: 600; cursor: pointer;
+        }
+        .fc3d-btn:hover { background: rgba(72,218,155,0.18); border-color: #48DA9B; color: #fff; }
+        .fc3d-btn.primary { background: #48DA9B; color: #08120e; border-color: #48DA9B; }
+        .fc3d-btn.danger { border-color: #ff6b6b; color: #ff9c9c; }
+        .fc3d-body { flex: 1; display: grid; grid-template-columns: 1fr 330px; min-height: 0; }
+        #fc3d-stage { position: relative; width: 100%; height: 100%; min-height: 420px; overflow: hidden; background: #070b10; }
+        .fc3d-side {
+          background: #0d1219; border-left: 1px solid #243342; padding: 14px;
+          overflow-y: auto; display: flex; flex-direction: column; gap: 12px; font-size: 13px;
+        }
+        .fc3d-test-grid {
+          flex: 1; min-height: 0; overflow-y: auto; padding: 18px;
+          display: grid; grid-template-columns: 360px 1fr; gap: 16px; align-items: start;
+          background: #070b10;
+        }
+        .fc3d-card { background: #121922; border: 1px solid #22303e; border-radius: 8px; padding: 12px 14px; }
+        .fc3d-card h4 { margin: 0 0 8px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: #48DA9B; font-family: ui-monospace, monospace; }
+        .fc3d-input, .fc3d-select {
+          width: 100%; background: #0a0f15; color: #e6edf3; border: 1px solid #293645;
+          border-radius: 6px; padding: 6px 8px; font-size: 12px; margin-bottom: 6px;
+        }
+        .fc3d-legend { display: flex; flex-wrap: wrap; gap: 6px; }
+        .fc3d-pill { font-size: 11px; padding: 2px 7px; border-radius: 999px; border: 1px solid; font-weight: 600; }
+        @media (max-width: 960px) {
+          .fc3d-body, .fc3d-test-grid { grid-template-columns: 1fr; }
+        }
+      `;
+      document.head.appendChild(style);
+    }
+
+    _buildEmbeddedFlowchart(mountEl) {
+      mountEl.className = 'fc3d-embed-shell';
+      mountEl.innerHTML = `
+        <div class="fc3d-bar">
+          <div class="fc3d-row">
+            <span class="fc3d-title">&gt;_ THREE.JS ISO 5807 SYSTEM FLOWCHART</span>
+            <span id="fc3d-status" style="font-size:12px;color:#93a1b1;">Ready</span>
+          </div>
+          <div class="fc3d-row">
+            <button class="fc3d-btn primary" id="fc3d-mode-auto">Live Project Auto-Sync</button>
+            <button class="fc3d-btn" id="fc3d-mode-standalone">Standalone / Open Flowchart</button>
+            <button class="fc3d-btn" id="fc3d-view-toggle">Switch to 2D Top-Down</button>
+            <button class="fc3d-btn" id="fc3d-reset-cam">Reset Camera</button>
+            <button class="fc3d-btn" id="fc3d-export-mermaid">Copy Mermaid</button>
+            <button class="fc3d-btn" id="fc3d-export-json">Export JSON</button>
+          </div>
+        </div>
+        <div class="fc3d-body">
+          <div id="fc3d-stage"></div>
+          <aside class="fc3d-side">
+            <div class="fc3d-card">
+              <h4>ISO 5807 Legend</h4>
+              <div class="fc3d-legend">
+                <span class="fc3d-pill" style="color:#48DA9B;border-color:#48DA9B;">Terminator</span>
+                <span class="fc3d-pill" style="color:#4cc2ff;border-color:#4cc2ff;">Process</span>
+                <span class="fc3d-pill" style="color:#f0b429;border-color:#f0b429;">Decision</span>
+                <span class="fc3d-pill" style="color:#b388ff;border-color:#b388ff;">Data I/O</span>
+                <span class="fc3d-pill" style="color:#2dd4bf;border-color:#2dd4bf;">Database</span>
+              </div>
+            </div>
+            <div class="fc3d-card">
+              <h4>Variable &amp; Data Route Search</h4>
+              <form id="fc3d-var-form" style="margin:0;">
+                <input class="fc3d-input" id="fc3d-var-input" list="fc3d-var-datalist" placeholder="Trace variable (e.g. $userId, $sealed, state)" autocomplete="off">
+                <datalist id="fc3d-var-datalist"></datalist>
+                <div class="fc3d-row">
+                  <button type="submit" class="fc3d-btn primary" style="flex:1;">Trace Route</button>
+                  <button type="button" class="fc3d-btn" id="fc3d-var-clear">Full Flow</button>
+                </div>
+              </form>
+              <div id="fc3d-var-trail" style="margin-top:8px;max-height:175px;overflow-y:auto;display:flex;flex-direction:column;gap:5px;font-size:11px;"></div>
+            </div>
+            <div class="fc3d-card">
+              <h4>Selected Node Inspector</h4>
+              <div id="fc3d-inspector" style="color:#93a1b1;font-size:12px;">Click any 3D shape in the flowchart to inspect details or jump to its file.</div>
+            </div>
+            <div class="fc3d-card">
+              <h4>Open Template / Import JSON</h4>
+              <select class="fc3d-select" id="fc3d-tpl-select">
+                <option value="gateway_auth">VPS Gateway Auth Flow</option>
+                <option value="m3moria_med">M3moria Medicine Fail-Safe</option>
+              </select>
+              <div class="fc3d-row">
+                <button class="fc3d-btn" id="fc3d-load-tpl" style="flex:1;">Load Template</button>
+                <label class="fc3d-btn" style="flex:1;text-align:center;">
+                  Open .json <input type="file" id="fc3d-import-file" accept=".json" style="display:none;">
+                </label>
+              </div>
+            </div>
+            <div class="fc3d-card">
+              <h4>Add Flowchart Node</h4>
+              <select class="fc3d-select" id="fc3d-add-type">
+                <option value="process">Process (Rectangle)</option>
+                <option value="decision">Decision (Diamond)</option>
+                <option value="io">Data / API I/O (Parallelogram)</option>
+                <option value="database">Database (Cylinder)</option>
+                <option value="terminator">Terminator (Start/End)</option>
+              </select>
+              <input class="fc3d-input" id="fc3d-add-label" placeholder="Node label (e.g. Validate Token)">
+              <input class="fc3d-input" id="fc3d-add-detail" placeholder="Notes / file reference (optional)">
+              <button class="fc3d-btn primary" id="fc3d-add-btn" style="width:100%;">+ Add &amp; Link Node</button>
+            </div>
+          </aside>
+        </div>
+      `;
+      this._bindFlowchartUi();
+    }
+
+    _buildEmbeddedTesting(mountEl) {
+      mountEl.className = 'fc3d-embed-shell';
+      mountEl.innerHTML = `
+        <div class="fc3d-bar">
+          <div class="fc3d-row">
+            <span class="fc3d-title">&gt;_ UNIT, AUTOMATION &amp; SECURITY TESTING SUITE</span>
+            <span id="fc3d-test-project-pill" class="fc3d-pill" style="color:#48DA9B;border-color:#48DA9B;">Auto-Sync Active</span>
+          </div>
+          <div class="fc3d-row">
+            <button class="fc3d-btn primary" id="fc3d-run-tests">▶ Run All Project Tests</button>
+            <button class="fc3d-btn" id="fc3d-export-tests">Export Suite &amp; Results (.json)</button>
+          </div>
+        </div>
+        <div class="fc3d-test-grid">
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <div class="fc3d-card">
+              <h4>Result Analytics &amp; Pass Trend</h4>
+              <div id="fc3d-test-analytics" style="padding:8px 10px;border-radius:6px;background:#0a0f15;border:1px solid #22303e;font-size:12px;color:#b8c5d2;">
+                Flip to Testing or click Run to analyze the open project.
+              </div>
+            </div>
+            <div class="fc3d-card">
+              <h4>Auto-Detected Project Test Files</h4>
+              <div id="fc3d-detected-test-files" style="font-size:12px;color:#93a1b1;">Scanning open project...</div>
+            </div>
+            <div class="fc3d-card">
+              <h4>Add Stored Unit / Automation Test</h4>
+              <form id="fc3d-test-add-form" style="margin:0;">
+                <input class="fc3d-input" id="fc3d-t-name" placeholder="Test name (e.g. Auth guard present)">
+                <select class="fc3d-select" id="fc3d-t-kind">
+                  <option value="variable_route">Variable Route Check (reaches stage)</option>
+                  <option value="static_must_contain">Static Rule: Project Must Contain</option>
+                  <option value="static_must_not_contain">Static Rule: Must NOT Contain</option>
+                  <option value="js_unit">JS Unit Assertion (expect API)</option>
+                </select>
+                <input class="fc3d-input" id="fc3d-t-expr" placeholder="Variable ($userId), pattern, or JS expression">
+                <select class="fc3d-select" id="fc3d-t-stage">
+                  <option value="any">Stage: Any match</option>
+                  <option value="decision">Stage: Decision / Auth Guard</option>
+                  <option value="database">Stage: Database Read/Write</option>
+                  <option value="io">Stage: Output / Crypto / API</option>
+                </select>
+                <button type="submit" class="fc3d-btn primary" style="width:100%;">Save Test to Project</button>
+              </form>
+            </div>
+            <div class="fc3d-card">
+              <h4>Stored Project Tests</h4>
+              <div id="fc3d-saved-tests" style="display:flex;flex-direction:column;gap:5px;font-size:12px;"></div>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <div class="fc3d-card">
+              <h4>Live Security &amp; Unit / Automation Test Results</h4>
+              <div id="fc3d-test-results" style="display:flex;flex-direction:column;gap:6px;font-size:12px;font-family:monospace;"></div>
+            </div>
+          </div>
+        </div>
+      `;
+      this._bindTestingUi();
+    }
+
+    async activateFlowchartWall() {
+      this.isOpen = true;
+      if (!this.threeLoaded) await this._initThree();
+      const stage = document.getElementById('fc3d-stage');
+      if (stage && this.renderer && this.camera && stage.clientWidth > 0 && stage.clientHeight > 0) {
+        this.camera.aspect = stage.clientWidth / stage.clientHeight;
+        this.camera.updateProjectionMatrix();
+        this.renderer.setSize(stage.clientWidth, stage.clientHeight);
+      }
+      if (this.mode === 'auto') this.syncFromProject(true);
+      else this._renderGraph();
+      clearInterval(this.autoTimer);
+      this.autoTimer = setInterval(() => {
+        if (this.isOpen && this.mode === 'auto') this.syncFromProject(false);
+      }, 2200);
+    }
+
+    activateTestingWall() {
+      this.isOpen = false;
+      this._renderSavedTests();
+      const ps = this.getProjectState();
+      const pill = document.getElementById('fc3d-test-project-pill');
+      if (pill && ps?.projectName) pill.textContent = `Project: ${ps.projectName}`;
+      this.runBuiltInTests();
+    }
+
+    deactivateWalls() {
+      this.isOpen = false;
+      clearInterval(this.autoTimer);
     }
 
     _buildOverlay() {
@@ -519,47 +757,52 @@
     }
 
     _bindUi() {
+      this._bindFlowchartUi();
+      this._bindTestingUi();
+    }
+
+    _bindFlowchartUi() {
       const q = (id) => document.getElementById(id);
-      q('fc3d-close').onclick = () => this.close();
-      q('fc3d-mode-auto').onclick = () => {
+      if (q('fc3d-close')) q('fc3d-close').onclick = () => this.close();
+      if (q('fc3d-mode-auto')) q('fc3d-mode-auto').onclick = () => {
         this.mode = 'auto';
         q('fc3d-mode-auto').classList.add('primary');
-        q('fc3d-mode-standalone').classList.remove('primary');
+        q('fc3d-mode-standalone')?.classList.remove('primary');
         this.syncFromProject(true);
       };
-      q('fc3d-mode-standalone').onclick = () => {
+      if (q('fc3d-mode-standalone')) q('fc3d-mode-standalone').onclick = () => {
         this.mode = 'standalone';
         q('fc3d-mode-standalone').classList.add('primary');
-        q('fc3d-mode-auto').classList.remove('primary');
+        q('fc3d-mode-auto')?.classList.remove('primary');
         this._setStatus(`Standalone mode — ${this.graph.name}`);
       };
-      q('fc3d-view-toggle').onclick = () => {
+      if (q('fc3d-view-toggle')) q('fc3d-view-toggle').onclick = () => {
         this.view2d = !this.view2d;
         q('fc3d-view-toggle').textContent = this.view2d ? 'Switch to 3D Perspective' : 'Switch to 2D Top-Down';
         this._resetCamera();
       };
-      q('fc3d-reset-cam').onclick = () => this._resetCamera();
-      q('fc3d-export-mermaid').onclick = async () => {
+      if (q('fc3d-reset-cam')) q('fc3d-reset-cam').onclick = () => this._resetCamera();
+      if (q('fc3d-export-mermaid')) q('fc3d-export-mermaid').onclick = async () => {
         const mmd = toMermaid(this.graph);
         try { await navigator.clipboard.writeText(mmd); this._setStatus('Copied Mermaid flowchart TD to clipboard!'); }
         catch { prompt('Mermaid Flowchart:', mmd); }
       };
-      q('fc3d-export-json').onclick = () => {
+      if (q('fc3d-export-json')) q('fc3d-export-json').onclick = () => {
         const blob = new Blob([JSON.stringify(this.graph, null, 2)], { type: 'application/json' });
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
         a.download = (this.graph.name || 'flowchart').toLowerCase().replace(/[^a-z0-9]+/g, '_') + '.json';
         a.click();
       };
-      q('fc3d-load-tpl').onclick = () => {
+      if (q('fc3d-load-tpl')) q('fc3d-load-tpl').onclick = () => {
         const key = q('fc3d-tpl-select').value;
         this.mode = 'standalone';
-        q('fc3d-mode-standalone').classList.add('primary');
-        q('fc3d-mode-auto').classList.remove('primary');
+        q('fc3d-mode-standalone')?.classList.add('primary');
+        q('fc3d-mode-auto')?.classList.remove('primary');
         this.graph = JSON.parse(JSON.stringify(SAMPLE_TEMPLATES[key] || SAMPLE_TEMPLATES.gateway_auth));
         this._renderGraph();
       };
-      q('fc3d-import-file').onchange = async (e) => {
+      if (q('fc3d-import-file')) q('fc3d-import-file').onchange = async (e) => {
         const f = e.target.files?.[0];
         if (!f) return;
         if (f.size > MAX_IMPORT_BYTES) {
@@ -579,14 +822,14 @@
           }
         } catch { this._setStatus('Invalid flowchart JSON file.'); }
       };
-      q('fc3d-add-btn').onclick = () => {
+      if (q('fc3d-add-btn')) q('fc3d-add-btn').onclick = () => {
         const type = q('fc3d-add-type').value;
         const label = q('fc3d-add-label').value.trim();
         const detail = q('fc3d-add-detail').value.trim();
         if (!label) return;
         this.mode = 'standalone';
-        q('fc3d-mode-standalone').classList.add('primary');
-        q('fc3d-mode-auto').classList.remove('primary');
+        q('fc3d-mode-standalone')?.classList.add('primary');
+        q('fc3d-mode-auto')?.classList.remove('primary');
         const id = 'u_' + Date.now().toString(36);
         const prevId = this.selectedNode?.id || (this.graph.nodes.length ? this.graph.nodes[this.graph.nodes.length - 1].id : null);
         this.graph.nodes.push({ id, type, label, detail });
@@ -610,12 +853,15 @@
           const trail = q('fc3d-var-trail');
           if (trail) trail.innerHTML = '';
           this.mode = 'auto';
-          q('fc3d-mode-auto').classList.add('primary');
-          q('fc3d-mode-standalone').classList.remove('primary');
+          q('fc3d-mode-auto')?.classList.add('primary');
+          q('fc3d-mode-standalone')?.classList.remove('primary');
           this.syncFromProject(true);
         };
       }
+    }
 
+    _bindTestingUi() {
+      const q = (id) => document.getElementById(id);
       const runTestsBtn = q('fc3d-run-tests');
       if (runTestsBtn) {
         runTestsBtn.onclick = () => this.runBuiltInTests();
@@ -763,7 +1009,31 @@
 
       // Execute user-stored unit & automation tests against the live open project
       const ps = this.getProjectState() || { projectName: 'Sample', files: sampleFiles };
-      const allCode = Object.values(ps.files || {}).join('\n');
+      const projectFiles = ps.files || {};
+      const fileEntries = Object.entries(projectFiles);
+      const allCode = Object.values(projectFiles).join('\n');
+
+      // Auto-detect existing test files & live security posture of the open project
+      const detectedTestFiles = fileEntries
+        .map(([path]) => path)
+        .filter((p) => /(?:^|\/)(?:test|spec|__tests__)|(?:\.test\.|\.spec\.|_test\.)/i.test(p));
+      const detEl = document.getElementById('fc3d-detected-test-files');
+      if (detEl) {
+        detEl.innerHTML = detectedTestFiles.length
+          ? detectedTestFiles.map((f) => `<div style="font-family:monospace;color:#48DA9B;">• ${escapeHtml(f)}</div>`).join('')
+          : `<div style="color:#93a1b1;">No dedicated test files found in <code>${escapeHtml(ps.projectName || 'Project')}</code> — running auto-loaded Security + Data-Flow + Stored Unit suites.</div>`;
+      }
+
+      // Auto-loaded Project Security Scanner
+      const hasRawSqlInterp = /\b(?:SELECT|INSERT|UPDATE|DELETE)\b[^;\n]*\$[A-Za-z_]/i.test(allCode);
+      const hasHardcodedKey = /(?:PRIVATE KEY|AKIA[0-9A-Z]{16}|password\s*=\s*['"][^'"]{6,}['"])/i.test(allCode);
+      const hasRawEval = /\beval\s*\(/i.test(allCode);
+      assert('Project Security: No raw eval()', !hasRawEval, hasRawEval ? 'eval() detected' : 'clean');
+      assert('Project Security: No raw SQL $var interpolation', !hasRawSqlInterp, hasRawSqlInterp ? 'check prepared statements' : 'parameterized');
+      assert('Project Security: No hardcoded secrets/keys', !hasHardcodedKey, hasHardcodedKey ? 'secret literal found' : 'clean');
+      if (detectedTestFiles.length) {
+        assert('Project Unit/Spec Files Loaded', true, `${detectedTestFiles.length} test file(s) discovered`);
+      }
       const expect = {
         truthy: (v, msg) => { if (!v) throw new Error(msg || 'Expected truthy'); },
         equal: (a, b, msg) => { if (a !== b) throw new Error(msg || `Expected ${a} === ${b}`); },

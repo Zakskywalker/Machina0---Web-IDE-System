@@ -190,6 +190,18 @@
     color: #ffe0ba;
     box-shadow: 0 0 14px rgba(255, 184, 108, 0.2);
   }
+  .wall-tab-btn.is-active[data-wall="flowchart"] {
+    background: rgba(45, 212, 191, 0.16);
+    border-color: rgba(45, 212, 191, 0.6);
+    color: #b7fff5;
+    box-shadow: 0 0 14px rgba(45, 212, 191, 0.24);
+  }
+  .wall-tab-btn.is-active[data-wall="testing"] {
+    background: rgba(255, 107, 138, 0.16);
+    border-color: rgba(255, 107, 138, 0.6);
+    color: #ffd0db;
+    box-shadow: 0 0 14px rgba(255, 107, 138, 0.24);
+  }
 
   .wall-key {
     display: inline-flex;
@@ -386,6 +398,8 @@
   .flip-wall[data-wall="monaco"] { border-color: rgba(176, 160, 255, 0.38); }
   .flip-wall[data-wall="flow"] { border-color: rgba(108, 196, 255, 0.42); background: rgba(7, 12, 22, 0.96); }
   .flip-wall[data-wall="db"] { border-color: rgba(255, 184, 108, 0.38); }
+  .flip-wall[data-wall="flowchart"] { border-color: rgba(45, 212, 191, 0.42); background: rgba(7, 11, 16, 0.96); }
+  .flip-wall[data-wall="testing"] { border-color: rgba(255, 107, 138, 0.42); background: rgba(7, 11, 16, 0.96); }
 
   /* Decorative SMB3 Corner Rivets */
   .flip-wall::before, .flip-wall::after {
@@ -1968,8 +1982,11 @@
     <button type="button" id="wallBtnDb" class="wall-tab-btn" data-wall="db" aria-pressed="false">
       <span class="wall-key">4</span> DB Panel
     </button>
-    <button type="button" id="wallBtnFlowchart" class="wall-tab-btn" title="Open Three.js ISO 5807 System Flowchart (Auto-syncs with open project)">
+    <button type="button" id="wallBtnFlowchart" class="wall-tab-btn" data-wall="flowchart" aria-pressed="false" title="Wall 5: Three.js ISO 5807 System Flowchart &amp; Variable Data-Route Tracer">
       <span class="wall-key">5</span> Flowchart 3D
+    </button>
+    <button type="button" id="wallBtnTesting" class="wall-tab-btn" data-wall="testing" aria-pressed="false" title="Wall 6: Auto-Loaded Unit, Automation &amp; Security Testing Suite">
+      <span class="wall-key">6</span> Testing
     </button>
   </nav>
 
@@ -2721,6 +2738,20 @@
       </div>
     </section>
 
+    <!-- ================================================================
+         WALL 5: THREE.JS ISO 5807 SYSTEM FLOWCHART & VARIABLE TRACER
+         ================================================================ -->
+    <section id="wallFlowchart" class="flip-wall" data-wall="flowchart" aria-label="Wall 5: Three.js ISO 5807 System Flowchart">
+      <div id="wallFlowchartMount" style="display:flex;flex-direction:column;flex:1;min-height:0;height:100%;"></div>
+    </section>
+
+    <!-- ================================================================
+         WALL 6: UNIT, AUTOMATION & SECURITY TESTING PANEL
+         ================================================================ -->
+    <section id="wallTesting" class="flip-wall" data-wall="testing" aria-label="Wall 6: Unit, Automation and Security Testing">
+      <div id="wallTestingMount" style="display:flex;flex-direction:column;flex:1;min-height:0;height:100%;"></div>
+    </section>
+
   </div>
 </main>
 
@@ -2848,12 +2879,14 @@
 
   const STORAGE_KEY = 'zm_arch_flip_v1:workspace';
   const STORAGE_BUDGET_KB = 5120;
-  const WALL_ORDER = ['arch', 'monaco', 'flow', 'db'];
+  const WALL_ORDER = ['arch', 'monaco', 'flow', 'db', 'flowchart', 'testing'];
   const WALL_META = {
     arch: { title: 'Architecture Template', short: 'Architecture', color: '#48DA9B', desc: 'Dark Guide • Three.js Code Slab • Var Flipper' },
     monaco: { title: 'Monaco Code Browser', short: 'Monaco IDE', color: '#b0a0ff', desc: 'VS Code UI • Explorer • LocalStorage Cache' },
     flow: { title: 'Visual Flow & CodeBrowse 3D', short: 'CodeBrowse 3D', color: '#6cc4ff', desc: 'Live Code Cards • Data Paths • Object Inspector' },
     db: { title: 'Database Connection Panel', short: 'DB Panel', color: '#ffb86c', desc: 'Profiles • SQL Schema • AES-GCM Secret Lock' },
+    flowchart: { title: 'ISO 5807 System Flowchart 3D', short: 'Flowchart 3D', color: '#2dd4bf', desc: 'Three.js ISO Shapes • Auto-Sync • Variable Tracer' },
+    testing: { title: 'Unit, Automation & Security Testing', short: 'Testing', color: '#ff6b8a', desc: 'Auto-Loaded Project Tests • Security Scan • Analytics' },
   };
   const SKIP_DIRS = new Set(['.git', 'node_modules', '.venv', 'venv', 'vendor', 'dist', 'build', '__pycache__', '.vs', 'bin', 'obj', '.gradle', '.idea', 'target']);
   const TEXT_EXTS = new Set([
@@ -4419,7 +4452,14 @@
   /* ---------------- SMB3 4-WALL FLIP MOTION ENGINE ---------------- */
   const rotorEl = $('flipRotor');
   const seamFlashEl = $('flipSeamFlash');
-  const wallEls = { arch: $('wallArch'), monaco: $('wallMonaco'), flow: $('wallFlow'), db: $('wallDb') };
+  const wallEls = {
+    arch: $('wallArch'),
+    monaco: $('wallMonaco'),
+    flow: $('wallFlow'),
+    db: $('wallDb'),
+    flowchart: $('wallFlowchart'),
+    testing: $('wallTesting'),
+  };
   const chamberState = {
     currentAngle: 0,
     targetAngle: 0,
@@ -4461,14 +4501,16 @@
       chamberState.currentAngle = chamberState.targetAngle;
       if (wallName === 'monaco' && monacoEditor) setTimeout(() => monacoEditor.layout(), 40);
       if (wallName === 'flow') setTimeout(() => codeBrowseApi.fitAll(), 50);
+      window.dispatchEvent(new CustomEvent('vis-ide:wall-changed', { detail: { wall: wallName } }));
       scheduleSave();
       return;
     }
 
-    // Shortest rotational direction around 4-sided cube (+1 or -1)
+    // Shortest rotational direction around flip-wall ring
     let diff = nextIdx - prevIdx;
-    if (diff > 2) diff -= 4;
-    if (diff < -2) diff += 4;
+    const half = Math.floor(WALL_ORDER.length / 2);
+    if (diff > half) diff -= WALL_ORDER.length;
+    if (diff < -half) diff += WALL_ORDER.length;
 
     chamberState.fromWall = prev;
     chamberState.toWall = wallName;
@@ -4484,6 +4526,7 @@
     } else if (wallName === 'flow') {
       setTimeout(() => codeBrowseApi.onActivated(), 90);
     }
+    window.dispatchEvent(new CustomEvent('vis-ide:wall-changed', { detail: { wall: wallName } }));
     scheduleSave();
   }
 
@@ -8429,12 +8472,20 @@
 <script src="flowchart-panel.js"></script>
 <script>
   window.addEventListener('DOMContentLoaded', () => {
-    const btn = document.getElementById('wallBtnFlowchart');
-    if (!btn || !window.VisIdeFlowchartPanel) return;
+    const fcMount = document.getElementById('wallFlowchartMount');
+    const testMount = document.getElementById('wallTestingMount');
+    if (!window.VisIdeFlowchartPanel || (!fcMount && !testMount)) return;
     const panel = new window.VisIdeFlowchartPanel({
+      flowchartMount: fcMount,
+      testingMount: testMount,
       getProjectState: () => (window.__archFlipStudio && window.__archFlipStudio.getProjectFiles ? window.__archFlipStudio.getProjectFiles() : null),
     });
-    btn.addEventListener('click', () => panel.open('auto'));
+    window.addEventListener('vis-ide:wall-changed', (ev) => {
+      const w = ev.detail && ev.detail.wall;
+      if (w === 'flowchart') setTimeout(() => panel.activateFlowchartWall(), 120);
+      else if (w === 'testing') setTimeout(() => panel.activateTestingWall(), 120);
+      else panel.deactivateWalls();
+    });
   });
 </script>
 </body>
