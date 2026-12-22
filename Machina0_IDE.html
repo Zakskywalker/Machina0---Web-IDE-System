@@ -7911,9 +7911,26 @@
 
   /* ---------------- EVENT WIRING ---------------- */
   function wireEvents() {
-    // Wall navigation
-    document.querySelectorAll('.wall-tab-btn').forEach((b) => b.addEventListener('click', () => flipToWall(b.dataset.wall)));
-    document.querySelectorAll('[data-jump-wall]').forEach((b) => b.addEventListener('click', () => flipToWall(b.dataset.jumpWall)));
+    const closeCubeIfOpen = () => {
+      if (typeof cubeController !== 'undefined' && cubeController.isOpen()) {
+        cubeController.close(false);
+      }
+    };
+
+    // Wall navigation (auto-closes Cube View if active)
+    document.querySelectorAll('.wall-tab-btn').forEach((b) => b.addEventListener('click', () => {
+      closeCubeIfOpen();
+      flipToWall(b.dataset.wall);
+    }));
+    document.querySelectorAll('[data-jump-wall]').forEach((b) => b.addEventListener('click', () => {
+      closeCubeIfOpen();
+      flipToWall(b.dataset.jumpWall);
+    }));
+    // Any top-right action button/link (except Cube View toggle itself) closes Cube View first
+    document.querySelectorAll('.topbar-actions button, .topbar-actions a').forEach((el) => {
+      if (el.id === 'cubeModeBtn') return;
+      el.addEventListener('click', () => closeCubeIfOpen(), true);
+    });
     $('flipPrevBtn').addEventListener('click', () => stepRelativeWall(-1));
     $('flipNextBtn').addEventListener('click', () => stepRelativeWall(1));
     $('flipAxisBtn').addEventListener('click', () => {
